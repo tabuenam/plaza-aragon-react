@@ -21,16 +21,20 @@ export function Logo({ light = false, subtitle = false }: { light?: boolean; sub
     <span className="inline-flex items-center gap-2.5">
       <LogoMark className="h-9 w-9 shrink-0 shadow-2xs" />
       <span className="flex flex-col">
-        <span className={`font-display text-xl font-bold tracking-tight leading-none ${light ? "text-white" : "text-azul"}`}>
-          Plaza <span className={light ? "text-maiz" : "text-barro"}>Aragón</span>
+        <span className={`font-display text-lg sm:text-xl font-bold tracking-tight leading-tight ${light ? "text-white" : "text-primary"}`}>
+          Plaza <span className={light ? "text-secondary-fixed-dim" : "text-terracotta-vivid"}>Aragón</span>
         </span>
         {subtitle && (
           <span
-            className={`mt-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] sm:tracking-[0.16em] leading-none ${
-              light ? "text-crema/75" : "text-piedra"
+            className={`mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.08em] leading-none ${
+              light ? "text-white/75" : "text-on-surface-variant"
             }`}
           >
-            Olanchito · Honduras
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full ${light ? "bg-whatsapp-green" : "bg-badge-occupied-text"}`}
+            />
+            <span>Olanchito · Honduras</span>
           </span>
         )}
       </span>

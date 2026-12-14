@@ -54,15 +54,14 @@ async function AdminUserBadge() {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <AdminToastProvider>
-      <div className="flex min-h-dvh flex-col bg-arena">
-        <div className="lenca-band h-1.5 w-full" />
-        <header className="sticky top-0 z-30 border-b border-crema bg-white/95 backdrop-blur-md">
+      <div className="flex min-h-dvh flex-col bg-surface">
+        <header className="sticky top-0 z-30 border-b border-on-surface/5 bg-surface-pure/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(11,25,44,0.05)]">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5 sm:px-6">
             <div className="flex items-center gap-3 sm:gap-4">
               <Link href="/admin" className="inline-block">
                 <Logo />
               </Link>
-              <span className="hidden rounded-full bg-azul/10 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-azul uppercase ring-1 ring-azul/15 sm:inline-block">
+              <span className="hidden rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-extrabold tracking-[0.08em] text-primary uppercase sm:inline-block">
                 Administración · Olanchito
               </span>
             </div>
@@ -70,7 +69,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2 sm:gap-3">
               <Link
                 href="/"
-                className="hidden rounded-xl px-2.5 py-1.5 text-xs font-semibold text-piedra transition hover:bg-arena hover:text-azul sm:inline-flex"
+                className="hidden rounded-xl px-2.5 py-1.5 text-xs font-semibold text-on-surface-variant transition hover:bg-surface-slate hover:text-primary sm:inline-flex"
               >
                 Catálogo público ↗
               </Link>
@@ -80,7 +79,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               <form action={signOutAction}>
                 <button
                   type="submit"
-                  className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-crema bg-arena px-2.5 py-1.5 text-xs font-semibold text-tinta transition hover:border-barro/30 hover:bg-barro-claro/40 hover:text-barro cursor-pointer"
+                  className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-outline-variant/60 bg-surface-slate px-2.5 py-1.5 text-xs font-semibold text-on-surface transition hover:border-secondary/30 hover:bg-secondary-fixed/50 hover:text-secondary cursor-pointer"
                 >
                   <svg
                     className="h-3.5 w-3.5"
@@ -112,11 +111,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </main>
 
-        <footer className="border-t border-crema bg-white py-6">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-piedra sm:flex-row sm:px-6">
+        <footer className="border-t border-outline-variant/40 bg-surface-slate py-6">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-on-surface-variant sm:flex-row sm:px-6">
             <span>Plaza Aragón · Panel de Propietario y Control de Arrendamientos · Olanchito, Yoro</span>
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
-              <Link href="/" className="font-semibold text-azul hover:underline">
+              <Link href="/" className="font-semibold text-primary hover:underline">
                 Ver vitrina pública →
               </Link>
               <span>·</span>

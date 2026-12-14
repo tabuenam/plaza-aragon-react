@@ -76,25 +76,22 @@ const ingresarSchema = {
 export default async function IngresarPage() {
   "use cache";
   return (
-    <div className="flex min-h-dvh flex-col bg-arena">
+    <div className="flex min-h-dvh flex-col bg-surface">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ingresarSchema) }}
       />
-      <div className="lenca-band h-2 w-full" />
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid w-full grid-cols-1 overflow-hidden rounded-3xl border border-crema bg-white shadow-lg lg:grid-cols-12">
-          {/* Left Panel: Civic & Portal Highlights */}
-          <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-azul-oscuro via-azul to-[#0e4d7e] p-6 text-white sm:p-10 lg:col-span-5">
-            <div className="lenca-diamonds pointer-events-none absolute inset-0 opacity-40" />
-
+        <div className="grid w-full grid-cols-1 overflow-hidden rounded-2xl bg-surface-pure shadow-[0_12px_32px_-4px_rgba(11,25,44,0.12)] ring-1 ring-on-surface/8 lg:grid-cols-12 lg:rounded-3xl">
+          {/* Left Panel: Architectural & Portal Highlights */}
+          <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-navy-deep via-primary to-primary-container p-6 text-white sm:p-10 lg:col-span-5">
             <div className="relative">
               <Link href="/" className="inline-block">
                 <Logo light subtitle />
               </Link>
 
-              <span className="mt-8 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold tracking-wider text-maiz uppercase">
+              <span className="mt-8 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-extrabold tracking-[0.08em] text-secondary-fixed-dim uppercase">
                 Gestión Digital de Arrendamientos
               </span>
 
@@ -102,27 +99,27 @@ export default async function IngresarPage() {
                 Su espacio comercial en Olanchito, siempre al día.
               </h1>
 
-              <p className="mt-3 text-sm leading-relaxed text-crema/85">
+              <p className="mt-3 text-sm leading-relaxed text-white/80">
                 Acceda a su cuenta para registrar transferencias de renta mensual, consultar recibos verificados y
                 revisar su contrato vigente.
               </p>
             </div>
 
-            <ul className="relative mt-8 space-y-3 border-t border-white/15 pt-6 text-xs text-crema/90">
+            <ul className="relative mt-8 space-y-3 border-t border-white/15 pt-6 text-xs text-white/90">
               <li className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-selva text-[11px] font-bold text-white">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-terracotta-vivid text-[11px] font-bold text-white">
                   ✓
                 </span>
                 <span>Suba comprobantes directo desde la cámara de su teléfono móvil.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-turquesa text-[11px] font-bold text-white">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-fixed-dim text-[11px] font-bold text-navy-deep">
                   ✓
                 </span>
                 <span>Historial transparente de pagos verificados en Lempiras (HNL).</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-maiz text-[11px] font-bold text-azul-oscuro">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-whatsapp-green text-[11px] font-bold text-navy-deep">
                   ✓
                 </span>
                 <span>Acceso unificado para arrendatarios y administración.</span>
@@ -135,10 +132,10 @@ export default async function IngresarPage() {
             <div className="mx-auto w-full max-w-md">
               <div className="mb-6">
                 <span className="eyebrow">Acceso Seguro</span>
-                <h2 className="mt-1 font-display text-2xl font-bold text-azul sm:text-3xl">
+                <h2 className="mt-1 font-display text-2xl font-bold text-primary sm:text-3xl">
                   Iniciar sesión en el Portal
                 </h2>
-                <p className="mt-1.5 text-sm text-piedra">
+                <p className="mt-1.5 text-sm text-on-surface-variant">
                   Ingrese el correo electrónico y la contraseña asignados a su contrato.
                 </p>
               </div>
@@ -149,11 +146,11 @@ export default async function IngresarPage() {
         </div>
       </main>
 
-      <footer className="border-t border-crema bg-white py-5">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-piedra sm:flex-row sm:px-6 lg:px-8">
+      <footer className="border-t border-outline-variant/40 bg-surface-slate py-5">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-on-surface-variant sm:flex-row sm:px-6 lg:px-8">
           <span>© {new Date().getFullYear()} Plaza Aragón · Olanchito, Yoro</span>
           <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
-            <Link href="/" className="font-semibold text-azul hover:underline">
+            <Link href="/" className="font-semibold text-primary hover:underline">
               ← Volver al catálogo
             </Link>
             <span>·</span>

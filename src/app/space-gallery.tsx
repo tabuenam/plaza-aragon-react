@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { AdminDialog } from "@/app/admin/admin-dialog";
 import type { SpaceStatus } from "@/lib/types";
@@ -9,12 +9,15 @@ export function SpaceGallery({
   images,
   name,
   unitNumber,
-  status,
+  unitSubtitle,
+  statusOverlay,
   priority = false,
 }: {
   images: string[];
   name: string;
   unitNumber?: number;
+  unitSubtitle?: string;
+  statusOverlay?: ReactNode;
   status?: SpaceStatus;
   priority?: boolean;
 }) {
@@ -22,6 +25,7 @@ export function SpaceGallery({
   const titleId = useId();
 
   const unitLabel = unitNumber ? `0${unitNumber}` : name.replace(/\D/g, "").padStart(2, "0") || "PA";
+  const badgeText = unitSubtitle || `Módulo ${unitLabel}`;
 
   useEffect(() => {
     if (activeIndex === null || !images || images.length <= 1) return;
@@ -40,41 +44,24 @@ export function SpaceGallery({
 
   if (!images || images.length === 0) {
     return (
-      <div className="group relative flex aspect-16/9 w-full items-center justify-center overflow-hidden rounded-2xl border border-crema/80 bg-arena/70 blueprint-grid p-4">
-        <span className="absolute top-3 left-3 rounded-md bg-white/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-piedra ring-1 ring-crema/80">
-          Módulo {unitLabel}
+      <div className="group relative aspect-16/10 w-full overflow-hidden rounded-xl bg-surface-slate">
+        <Image
+          src="/images/local-interior.png"
+          alt={`Interior moderno de ${name} en Plaza Aragón`}
+          fill
+          priority={priority}
+          fetchPriority={priority ? "high" : undefined}
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          className="object-cover transition duration-300 group-hover:scale-105"
+        />
+        {statusOverlay && (
+          <div className="pointer-events-none absolute top-3 right-3 z-10 shadow-sm">
+            {statusOverlay}
+          </div>
+        )}
+        <span className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-md bg-navy-deep/80 px-2.5 py-1 text-[11px] font-extrabold tracking-[0.08em] text-white uppercase backdrop-blur-sm">
+          {badgeText}
         </span>
-
-        {/* Clean architectural elevation SVG */}
-        <svg
-          viewBox="0 0 220 90"
-          className="h-20 w-auto text-azul/80 transition-transform duration-300 group-hover:scale-[1.03]"
-          aria-hidden="true"
-        >
-          <rect x="16" y="10" width="188" height="6" rx="2" fill="currentColor" opacity="0.85" />
-          <rect x="22" y="16" width="176" height="64" fill="#ffffff" stroke="currentColor" strokeWidth="2" />
-          <rect
-            x="34"
-            y="28"
-            width="98"
-            height="52"
-            rx="3"
-            fill={status === "construction" ? "#fdf0cf" : "#daf0f5"}
-            stroke="currentColor"
-            strokeWidth="1.75"
-          />
-          <line x1="50" y1="34" x2="40" y2="56" stroke="#1693ad" strokeWidth="1.5" opacity="0.5" />
-          <line x1="58" y1="34" x2="46" y2="62" stroke="#1693ad" strokeWidth="1.5" opacity="0.35" />
-          <line x1="83" y1="28" x2="83" y2="80" stroke="currentColor" strokeWidth="1.25" opacity="0.4" />
-          <path
-            d="M144 80V40a18 18 0 0 1 36 0v40z"
-            fill="#f9e3d8"
-            stroke="#b84a24"
-            strokeWidth="1.75"
-          />
-          <circle cx="151" cy="60" r="2" fill="#b84a24" />
-          <line x1="6" y1="80" x2="214" y2="80" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
       </div>
     );
   }
@@ -85,7 +72,7 @@ export function SpaceGallery({
         <button
           type="button"
           onClick={() => setActiveIndex(0)}
-          className="group relative block aspect-16/10 w-full overflow-hidden rounded-2xl bg-crema text-left focus-visible:ring-3 focus-visible:ring-turquesa"
+          className="group relative block aspect-16/10 w-full overflow-hidden rounded-xl bg-surface-slate text-left focus-visible:ring-3 focus-visible:ring-primary-container"
           aria-label={`Ampliar fotografía de ${name}`}
         >
           <Image
@@ -97,13 +84,29 @@ export function SpaceGallery({
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover transition duration-300 group-hover:scale-105"
           />
-          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg bg-tinta/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs transition group-hover:bg-azul">
+          {statusOverlay && (
+            <div className="pointer-events-none absolute top-3 right-3 z-10 shadow-sm">
+              {statusOverlay}
+            </div>
+          )}
+          <span className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-md bg-navy-deep/80 px-2.5 py-1 text-[11px] font-extrabold tracking-[0.08em] text-white uppercase backdrop-blur-sm">
+            {badgeText}
+          </span>
+          <span className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 rounded-lg bg-navy-deep/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs transition group-hover:bg-primary">
             Ver foto ↗
           </span>
         </button>
       ) : (
         <div className="relative">
-          <div className="no-scrollbar flex w-full snap-x snap-mandatory gap-2.5 overflow-x-auto rounded-2xl pb-1">
+          {statusOverlay && (
+            <div className="pointer-events-none absolute top-3 right-3 z-10 shadow-sm">
+              {statusOverlay}
+            </div>
+          )}
+          <span className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-md bg-navy-deep/80 px-2.5 py-1 text-[11px] font-extrabold tracking-[0.08em] text-white uppercase backdrop-blur-sm">
+            {badgeText}
+          </span>
+          <div className="no-scrollbar flex w-full snap-x snap-mandatory gap-2.5 overflow-x-auto rounded-xl pb-1">
             {images.map((src, index) => {
               const isPrimarySlide = priority && index === 0;
               const isOffscreenSlide = index > 0;
@@ -112,7 +115,7 @@ export function SpaceGallery({
                   key={index}
                   type="button"
                   onClick={() => setActiveIndex(index)}
-                  className="group relative aspect-16/10 w-[86%] shrink-0 snap-center overflow-hidden rounded-2xl bg-crema text-left sm:w-[90%]"
+                  className="group relative aspect-16/10 w-[86%] shrink-0 snap-center overflow-hidden rounded-xl bg-surface-slate text-left sm:w-[90%]"
                   aria-label={`Ampliar fotografía ${index + 1} de ${name}`}
                 >
                   <Image
@@ -125,7 +128,7 @@ export function SpaceGallery({
                     sizes="(max-width: 768px) 85vw, 400px"
                     className="object-cover transition duration-300 group-hover:scale-105"
                   />
-                  <span className="absolute bottom-2.5 right-2.5 rounded-lg bg-tinta/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                  <span className="absolute bottom-3 right-3 rounded-lg bg-navy-deep/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
                     {index + 1} / {images.length} · Ampliar
                   </span>
                 </button>

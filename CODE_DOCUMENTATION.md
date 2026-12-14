@@ -18,7 +18,7 @@ El proyecto opera sobre **Next.js 16 (App Router)** combinado con **Supabase**, 
 ┌────────────────────────────────────────────────────────┐
 │            Next.js 16 Proxy (src/proxy.ts)             │
 │  - Refresco de sesión Supabase (cookies)               │
-│  - Enrutamiento por rol (JWT claim: app_metadata.role)  │
+│  - Enrutamiento por rol (JWT claim: app_metadata.role) │
 └────────────┬─────────────────────────────┬─────────────┘
              │ /admin                      │ /portal & /ingresar
              ▼                             ▼

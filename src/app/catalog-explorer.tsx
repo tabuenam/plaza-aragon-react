@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { SpaceGallery } from "@/app/space-gallery";
 import { StatusBadge } from "@/components/status-badge";
 import { WhatsAppGlyph, WhatsAppStackedLogo } from "@/components/whatsapp-brand";
@@ -105,6 +106,8 @@ export function PlazaInteractiveSection({
   const [notes, setNotes] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
+  const [quickName, setQuickName] = useState("");
+  const [quickSector, setQuickSector] = useState("");
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -140,6 +143,8 @@ export function PlazaInteractiveSection({
   const flipTriggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const flipBackBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
+  const quickNameInputId = useId();
+  const quickSectorInputId = useId();
   const modalTitleId = useId();
   const nameInputId = useId();
   const phoneInputId = useId();
@@ -593,165 +598,230 @@ export function PlazaInteractiveSection({
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   }
 
+  function handleQuickWaitlistSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedName = quickName.trim();
+    const trimmedSector = quickSector.trim();
+    if (!trimmedName || !trimmedSector) return;
+    const text = `Hola, me interesa unirme a la lista de espera de Plaza Aragón. Mi nombre es ${trimmedName} y mi rubro comercial es ${trimmedSector}.`;
+    const url = `https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
   return (
     <>
-      <section className="relative overflow-hidden bg-gradient-to-b from-azul-oscuro via-azul to-azul-oscuro text-white">
-        <div className="lenca-diamonds pointer-events-none absolute inset-0 opacity-30" />
+      <section className="relative overflow-hidden rounded-b-2xl bg-navy-deep text-surface-pure shadow-xl lg:rounded-b-3xl">
+        <div className="mx-auto max-w-[1240px] px-4 pt-6 pb-10 sm:px-6 sm:pt-8 sm:pb-12 lg:px-8 lg:py-14">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
+            <div className="flex flex-col gap-4 lg:col-span-7">
+              <div className="flex flex-col gap-2">
+                <div className="inline-flex items-center gap-1.5 self-start rounded-full bg-white/10 px-3 py-1 backdrop-blur-md ring-1 ring-white/15">
+                  <svg className="h-3.5 w-3.5 shrink-0 text-terracotta-vivid" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+                  </svg>
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-white/90">
+                    Centro Olanchito · Contiguo a Hotel Olanchito
+                  </span>
+                </div>
 
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-white ring-1 ring-white/20">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                </span>
-                Centro de Olanchito • Contiguo a Hotel Olanchito
-              </span>
-
-              <span
-                data-testid="hero-availability-badge"
-                className="inline-flex items-center gap-2 rounded-full bg-maiz/20 px-3.5 py-1.5 text-xs font-bold tracking-wide text-maiz-claro ring-1 ring-maiz/40"
-              >
-                <span className="h-2 w-2 rounded-full bg-maiz" aria-hidden="true" />
-                {statusSummaryText}
-              </span>
-            </div>
-
-            <h1 className="hero-fluid-title mt-5 font-display font-extrabold text-white">
-              Tu negocio en el corazón de la ciudad cívica
-            </h1>
-
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-crema/95 sm:text-lg">
-              Locales comerciales modernos de 70 m² con vitrina panorámica, baño privado y medidor independiente en Olanchito, Yoro.
-            </p>
-          </div>
-
-          <dl
-            aria-label="Indicadores clave de arrendamiento"
-            className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4"
-          >
-            <div className="flex items-start gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xs transition duration-200 hover:border-white/25 hover:bg-white/15 sm:p-5">
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-maiz text-azul-oscuro shadow-xs"
-                aria-hidden="true"
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full border-[2.2px] border-current font-display text-sm font-black leading-none">
-                  L
+                <span
+                  data-testid="hero-availability-badge"
+                  className="inline-flex items-center gap-2 self-start rounded-full bg-badge-occupied-bg/15 px-3 py-1 text-xs font-semibold tracking-wide text-badge-occupied-bg ring-1 ring-whatsapp-green/25"
+                >
+                  <span className="relative flex h-2 w-2" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp-green opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-whatsapp-green" />
+                  </span>
+                  <span>{statusSummaryText}</span>
                 </span>
               </div>
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wider text-maiz-claro">
-                  Precio competitivo
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-extrabold tabular-nums text-white sm:text-3xl">
-                  L. 8,000 <span className="font-sans text-sm font-medium text-crema/85">/ mes</span>
-                </dd>
-                <p className="mt-0.5 text-xs text-crema/80">
-                  Sin cuotas de mantenimiento ocultas
+
+              <div className="space-y-2.5">
+                <h1 className="hero-fluid-title font-display font-bold text-white">
+                  Tu negocio en el corazón de la{" "}
+                  <span className="text-secondary-fixed-dim">ciudad cívica</span>
+                </h1>
+                <p className="max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
+                  Locales comerciales modernos de 70 m² con vitrina panorámica, baño privado y medidor independiente en Olanchito, Yoro.
                 </p>
               </div>
-            </div>
 
-            <div className="flex items-start gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xs transition duration-200 hover:border-white/25 hover:bg-white/15 sm:p-5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-turquesa text-white shadow-xs">
-                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2.2"
-                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
+              {/* Mobile Architectural Facade Image Frame */}
+              <div className="relative aspect-16/9 w-full overflow-hidden rounded-xl bg-tertiary-container/30 shadow-lg ring-1 ring-white/10 lg:hidden">
+                <Image
+                  src="/images/plaza-facade.png"
+                  alt="Fachada comercial moderna Plaza Aragón en Olanchito"
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-navy-deep/90 via-transparent to-transparent p-3">
+                  <span className="rounded bg-navy-deep/65 px-2.5 py-1 text-xs font-semibold text-white/95 backdrop-blur-sm">
+                    Avenida el Caliche · Alto flujo garantizado
+                  </span>
+                </div>
+              </div>
+
+              {/* 3 Highlight Value Metrics Mini Cards */}
+              <dl
+                aria-label="Indicadores clave de arrendamiento"
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+              >
+                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-sm transition hover:bg-white/10">
+                  <div
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-terracotta-vivid/20 text-secondary-fixed-dim"
+                    aria-hidden="true"
+                  >
+                    <span className="font-display text-lg font-bold">L</span>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="sr-only">Precio mensual</dt>
+                    <dd className="flex items-baseline gap-1 whitespace-nowrap">
+                      <span className="font-display text-base font-bold tabular-nums text-white xl:text-lg">L. 8,000</span>
+                      <span className="text-xs font-medium text-white/65">/ mes</span>
+                    </dd>
+                    <p className="mt-0.5 text-xs leading-snug text-white/75">
+                      Sin cuotas ocultas
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-sm transition hover:bg-white/10">
+                  <div
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-fixed-dim/20 text-primary-fixed-dim"
+                    aria-hidden="true"
+                  >
+                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
+                    </svg>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="sr-only">Duración de contrato</dt>
+                    <dd className="whitespace-nowrap font-display text-base font-bold tabular-nums text-white xl:text-lg">
+                      Desde 6 meses
+                    </dd>
+                    <p className="mt-0.5 text-xs leading-snug text-white/75">
+                      Contrato flexible
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-sm transition hover:bg-white/10">
+                  <div
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-whatsapp-green/20 text-whatsapp-green"
+                    aria-hidden="true"
+                  >
+                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M3 9l1.5-4.5A2 2 0 0 1 6.4 3h11.2a2 2 0 0 1 1.9 1.5L21 9m-18 0a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2m-5 0h18m-13 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"
+                      />
+                    </svg>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="sr-only">Acceso y superficie</dt>
+                    <dd className="whitespace-nowrap font-display text-base font-bold text-white xl:text-lg">
+                      Planta baja • 70 m²
+                    </dd>
+                    <p className="mt-0.5 text-xs leading-snug text-white/75">
+                      Acceso a pie de calle
+                    </p>
+                  </div>
+                </div>
+              </dl>
+
+              {/* Conversion CTAs */}
+              <div className="mt-1 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                <a
+                  href="#lista-espera-card"
+                  className="btn-accent min-h-13 w-full shadow-md sm:w-auto sm:px-6"
+                >
+                  <span>{freeCount > 0 ? "Ver locales disponibles" : "Unirme a la lista de espera"}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                <a
+                  href={heroWhatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-whatsapp min-h-13 w-full shadow-md sm:w-auto sm:px-6"
+                  data-testid="hero-whatsapp-cta"
+                >
+                  <WhatsAppGlyph variant="black" className="h-5 w-5 shrink-0" size={20} />
+                  <span>Consultar por WhatsApp</span>
+                </a>
+              </div>
+
+              <p className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-white/70 sm:justify-start sm:text-left">
+                <svg className="h-4 w-4 shrink-0 text-secondary-fixed-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-              </div>
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wider text-turquesa-claro">
-                  Contrato flexible y renovable
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-extrabold tabular-nums text-white sm:text-3xl">
-                  Desde 6 meses
-                </dd>
-                <p className="mt-0.5 text-xs text-crema/80">
-                  Condiciones claras para tu marca
-                </p>
-              </div>
+                <span>A 120m del Parque Central · 2 min caminando</span>
+              </p>
             </div>
 
-            <div className="flex items-start gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xs transition duration-200 hover:border-white/25 hover:bg-white/15 sm:p-5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-barro text-white shadow-xs">
-                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2.2"
-                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                  />
-                </svg>
-              </div>
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wider text-barro-claro">
-                  Acceso directo a pie de calle
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-extrabold text-white sm:text-3xl">
-                  Planta baja • 70 m²
-                </dd>
-                <p className="mt-0.5 text-xs text-crema/80">
-                  Vitrina frontal y parqueo directo
-                </p>
+            {/* Desktop Architectural Facade Image Frame */}
+            <div className="hidden lg:block lg:col-span-5">
+              <div className="relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-tertiary-container/30 shadow-2xl ring-1 ring-white/15">
+                <Image
+                  src="/images/plaza-facade.png"
+                  alt="Fachada comercial moderna Plaza Aragón en Olanchito"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 42vw, 100vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-navy-deep/90 via-navy-deep/15 to-transparent p-4">
+                  <span className="rounded-lg bg-navy-deep/75 px-3 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-sm ring-1 ring-white/10">
+                    Avenida el Caliche · Alto flujo garantizado
+                  </span>
+                </div>
               </div>
             </div>
-          </dl>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
-            <a
-              href="#locales"
-              className="btn-accent shadow-md"
-            >
-              Ver locales operando ↓
-            </a>
-            <a
-              href={heroWhatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl border border-whatsapp/45 bg-whatsapp-oscuro/80 px-5 py-3 text-base font-semibold text-white shadow-xs transition hover:border-whatsapp hover:bg-whatsapp-oscuro active:scale-[0.98]"
-              data-testid="hero-whatsapp-cta"
-            >
-              <WhatsAppGlyph variant="green" className="h-5 w-5 shrink-0" size={20} />
-              <span>Agendar visita o consultar por WhatsApp</span>
-            </a>
           </div>
-
-          <p className="mt-5 flex items-center gap-2 text-xs font-semibold tracking-wide text-crema/90 sm:text-sm">
-            <svg className="h-4 w-4 shrink-0 text-maiz" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            A 120m del Parque Central • Alto flujo vehicular y peatonal garantizado
-          </p>
         </div>
-        <div className="lenca-band h-2 w-full" />
       </section>
 
-      <div
-        id="lista-espera"
-        className="scroll-mt-16 bg-barro/10 border-y border-barro/20 text-barro"
-      >
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3.5 px-4 py-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div className="flex items-start gap-3 sm:items-center">
-            <span className="mt-1 flex h-2.5 w-2.5 shrink-0 rounded-full bg-barro sm:mt-0" aria-hidden="true" />
-            <p className="text-sm font-bold text-tinta sm:text-base">
-              <span className="text-[#943818]">
+      {/* Current Status Alert Banner */}
+      <div id="lista-espera" className="scroll-mt-20 mx-auto max-w-[1240px] px-4 pt-6 pb-2 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-3 rounded-2xl border border-badge-waitlist-text/15 bg-badge-waitlist-bg p-4 text-badge-waitlist-text shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex items-start gap-3">
+            <svg
+              className="mt-0.5 h-6 w-6 shrink-0 text-terracotta-vivid"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <div className="flex flex-col gap-0.5">
+              <p className="text-sm font-bold text-terracotta-vivid sm:text-base">
                 {freeCount > 0
                   ? stats.availableCount > 0
                     ? `Estado actual: ${stats.availableCount} ${stats.availableCount === 1 ? "local disponible ahora" : "locales disponibles ahora"}`
                     : `Estado actual: ${stats.constructionCount} ${stats.constructionCount === 1 ? "local en preventa" : "locales en preventa"}`
-                  : `Estado actual: ${totalOperating}/${totalModules} locales operando con éxito`}
-              </span>{" "}
-              <span className="font-medium text-tinta/90">
+                  : "Estado actual: 100% de ocupación comercial"}
+              </p>
+              <p className="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
                 {freeCount > 0
-                  ? "• Agenda tu visita o comparte la disponibilidad del módulo."
-                  : "• Lista de espera activa para próximas liberaciones o ampliaciones."}
-              </span>
-            </p>
+                  ? `${totalOperating}/${totalModules} módulos operando. Agenda tu visita o comparte la disponibilidad del módulo.`
+                  : `${totalOperating}/${totalModules} módulos operando con éxito. Inscríbete a la lista de espera para notificaciones inmediatas antes de publicar vacantes o expansión de nueva fase.`}
+              </p>
+            </div>
           </div>
 
           <button
@@ -764,34 +834,31 @@ export function PlazaInteractiveSection({
               )
             }
             data-testid="waitlist-banner-trigger"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-barro px-4 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#9e3d1c] active:scale-[0.98] cursor-pointer sm:text-sm"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-xl bg-terracotta-vivid px-4 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-secondary active:scale-[0.98] sm:self-auto sm:text-sm"
           >
-            <span>{freeCount > 0 ? "Solicitar disponibilidad" : "Unirme a la lista de espera"}</span>
-            <span aria-hidden="true">→</span>
+            <span>{freeCount > 0 ? "Solicitar disponibilidad" : "Inscribirme con prioridad"}</span>
+            <span aria-hidden="true">›</span>
           </button>
         </div>
       </div>
 
-      <section id="locales" className="scroll-mt-16 mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section id="locales" className="scroll-mt-20 mx-auto max-w-[1240px] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="eyebrow">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-              {statusSummaryText}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-badge-occupied-bg px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-badge-occupied-text">
+              <span className="h-1.5 w-1.5 rounded-full bg-badge-occupied-text" aria-hidden="true" />
+              <span>
+                {freeCount > 0
+                  ? statusSummaryText
+                  : "100% Ocupación Comercial · Caso de Éxito"}
+              </span>
             </span>
-            <h2 className="section-fluid-title mt-2 font-display font-bold text-azul">
+            <h2 className="section-fluid-title mt-2 font-display font-bold text-primary">
               Locales diseñados para vender
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-piedra sm:text-base">
-              70 m² optimizados por módulo, acabados en porcelanato y máxima visibilidad comercial hacia la Avenida el Caliche.
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-on-surface-variant sm:text-base">
+              70 m² optimizados por módulo, acabados en porcelanato y máxima visibilidad peatonal sobre la Avenida el Caliche.
             </p>
-          </div>
-
-          <div className="inline-flex items-center gap-2 self-start rounded-2xl border border-selva/20 bg-selva-claro/60 px-4 py-2 text-xs font-bold text-selva">
-            <span className="h-2 w-2 rounded-full bg-selva" aria-hidden="true" />
-            {freeCount > 0
-              ? "Disponibilidad inmediata en Olanchito"
-              : "100% Ocupación Comercial • Caso de Éxito en Olanchito"}
           </div>
         </div>
 
@@ -879,7 +946,7 @@ export function PlazaInteractiveSection({
                   className={`card flex flex-col justify-between transition duration-200 hover:shadow-md ${
                     canFlip ? "flip-card-face flip-card-face-front" : "h-full"
                   } ${canFlip && isFlipped ? "pointer-events-none z-1" : "z-2"} ${
-                    isHighlighted ? "ring-2 ring-turquesa shadow-lg" : ""
+                    isHighlighted ? "ring-2 ring-primary-container shadow-lg" : ""
                   }`}
                 >
                   <div>
@@ -887,42 +954,34 @@ export function PlazaInteractiveSection({
                       images={space.image_urls}
                       name={meta.title}
                       unitNumber={space.sort_order || idx + 1}
+                      unitSubtitle={meta.subtitle}
+                      statusOverlay={<StatusBadge status={space.status} />}
                       status={space.status}
                       priority={idx === 0}
                     />
 
-                    <div className="mt-4 flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="block text-xs font-bold uppercase tracking-wider text-piedra">
-                          {meta.subtitle}
-                        </span>
-                        <h3 className="mt-0.5 break-words font-display text-xl font-bold text-tinta">
-                          {meta.title}
-                        </h3>
-                      </div>
-                      <StatusBadge status={space.status} />
-                    </div>
-
-                    <div className="mt-2 flex flex-wrap items-baseline gap-2">
-                      <p className="font-display text-2xl font-bold tabular-nums text-azul">
+                    <div className="mt-4 flex items-baseline justify-between gap-2">
+                      <h3 className="min-w-0 break-words font-display text-lg font-bold text-primary">
+                        {meta.title}
+                      </h3>
+                      <p className="shrink-0 font-display text-lg font-bold tabular-nums text-terracotta-vivid">
                         {formatMoney(space.price)}{" "}
-                        <span className="font-sans text-xs font-medium text-piedra">/ mes</span>
+                        <span className="font-sans text-xs font-normal text-on-surface-variant">/ mes</span>
                       </p>
-                      <span className="text-xs font-bold text-piedra">•</span>
-                      <span className="rounded-lg bg-azul/10 px-2.5 py-0.5 text-xs font-bold text-azul">
-                        Área: {meta.area}
-                      </span>
                     </div>
 
-                    <p className="mt-3 text-sm leading-relaxed text-piedra">
+                    <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
                       {meta.description}
                     </p>
 
-                    <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={`Características de ${meta.title}`}>
+                    <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label={`Características de ${meta.title}`}>
+                      <li className="rounded-md bg-surface-container px-2.5 py-1 text-xs font-bold text-primary">
+                        {meta.area}
+                      </li>
                       {tags.map((feat) => (
                         <li
                           key={feat}
-                          className="rounded-lg bg-arena px-2.5 py-1 text-xs font-semibold text-tinta ring-1 ring-crema/80"
+                          className="rounded-md bg-surface-slate px-2.5 py-1 text-xs font-medium text-on-surface-variant"
                         >
                           {feat}
                         </li>
@@ -930,7 +989,7 @@ export function PlazaInteractiveSection({
                     </ul>
                   </div>
 
-                  <div className="mt-6 space-y-2.5 border-t border-crema/70 pt-4">
+                  <div className="mt-5 space-y-2.5 border-t border-outline-variant/40 pt-4">
                     {canFlip && (
                       <button
                         ref={(el) => {
@@ -940,7 +999,7 @@ export function PlazaInteractiveSection({
                         onClick={() => handleFlipCard(space.id, true)}
                         data-testid={`flip-space-btn-${idx + 1}`}
                         aria-label={`Ver negocio en ${meta.title}`}
-                        className="inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-selva/30 bg-selva-claro/45 px-3.5 py-2.5 text-sm font-bold text-selva transition duration-200 hover:border-selva/55 hover:bg-selva-claro/80 active:scale-[0.98] touch-manipulation"
+                        className="inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-badge-occupied-text/25 bg-badge-occupied-bg/70 px-3.5 py-2.5 text-sm font-bold text-badge-occupied-text transition duration-200 hover:bg-badge-occupied-bg active:scale-[0.98] touch-manipulation"
                       >
                         <span className="inline-flex items-center gap-2">
                           <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -964,7 +1023,7 @@ export function PlazaInteractiveSection({
                         type="button"
                         onClick={() => openWaitlistModal(meta.fullLabel)}
                         data-testid={`waitlist-card-cta-${idx + 1}`}
-                        className="btn-primary min-h-11 min-w-0 flex-1 px-3 py-2 text-[13px] sm:px-4 sm:py-2.5 sm:text-sm"
+                        className="btn-primary min-h-11 min-w-0 flex-1 rounded-lg px-3 py-2 text-[13px] sm:px-4 sm:py-2.5 sm:text-sm"
                       >
                         <span>{ctaLabel}</span>
                         <span aria-hidden="true">→</span>
@@ -1002,10 +1061,10 @@ export function PlazaInteractiveSection({
                           aria-label={`Compartir ${meta.title}`}
                           aria-haspopup="dialog"
                           aria-expanded={isShareMenuOpen}
-                          className={`peer inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border transition duration-150 active:scale-[0.97] touch-manipulation ${
+                          className={`peer inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg transition duration-150 active:scale-[0.97] touch-manipulation ${
                             isFree
-                              ? "border-turquesa/35 bg-turquesa-claro/65 text-azul hover:border-turquesa hover:bg-turquesa-claro"
-                              : "border-crema bg-arena text-tinta hover:border-azul/35 hover:bg-crema/60 hover:text-azul"
+                              ? "bg-surface-container text-primary hover:bg-surface-container-high"
+                              : "bg-surface-slate text-primary hover:bg-surface-container-highest"
                           }`}
                         >
                           {copiedState[space.id] === "copied" ? (
@@ -1335,73 +1394,97 @@ export function PlazaInteractiveSection({
             })}
 
             <article
+              id="lista-espera-card"
               data-testid="waitlist-opportunity-card"
               role="group"
               aria-roledescription="diapositiva"
               aria-label={`${totalSlides} de ${totalSlides}`}
-              className="flex w-[86%] shrink-0 snap-center flex-col justify-between rounded-3xl border-2 border-dashed border-barro/40 bg-white/60 p-6 transition duration-200 hover:border-barro/70 hover:bg-white/90 hover:shadow-md sm:w-[72%] md:w-[46%] lg:w-[calc((100%-2.5rem)/3)] lg:snap-start"
+              className="scroll-mt-24 flex w-[86%] shrink-0 snap-center flex-col justify-between rounded-2xl bg-gradient-to-br from-tertiary via-navy-deep to-primary p-5 text-white shadow-lg sm:w-[72%] sm:p-6 md:w-[46%] lg:w-[calc((100%-2.5rem)/3)] lg:snap-start"
             >
               <div>
-                <div className="flex items-center justify-between gap-3">
-                  <div
-                    className="flex h-14 w-14 items-center justify-center rounded-2xl bg-barro-claro text-barro ring-1 ring-barro/25"
-                    aria-hidden="true"
-                  >
-                    <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
-                    </svg>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-barro-claro px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-barro ring-1 ring-barro/25">
-                    <span className="h-1.5 w-1.5 rounded-full bg-barro" aria-hidden="true" />
+                <div className="flex items-center gap-2">
+                  <svg className="h-5 w-5 shrink-0 text-terracotta-vivid" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                  </svg>
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-secondary-fixed">
                     Lista Prioritaria
                   </span>
                 </div>
 
-                <p className="mt-5 text-xs font-bold uppercase tracking-wider text-barro">
-                  Tu próximo local aquí • Únete a la lista de espera
-                </p>
-
-                <h3 className="mt-1 font-display text-2xl font-bold text-tinta">
-                  Tu próximo local aquí
+                <h3 className="mt-2 font-display text-lg font-bold text-white sm:text-xl">
+                  Tu próximo local aquí • Únete a la lista preferencial
                 </h3>
 
-                <p className="mt-2.5 text-sm leading-relaxed text-piedra">
-                  Sé el primero en enterarte cuando un local se libere o cuando aperturemos la siguiente fase comercial.
+                <p className="mt-1.5 text-sm leading-relaxed text-white/80">
+                  Sé el primero en enterarte cuando un local se desocupe o cuando habilitemos nuevos metros comerciales.
                 </p>
 
-                <ul className="mt-5 space-y-2.5 border-t border-crema/80 pt-4 text-xs font-semibold text-tinta sm:text-sm">
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-whatsapp/15 ring-1 ring-whatsapp/35" aria-hidden="true">
-                      <WhatsAppGlyph variant="green" className="h-3.5 w-3.5" size={14} />
-                    </span>
-                    <span>Aviso directo por WhatsApp antes de publicar disponibilidad</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-selva-claro text-selva" aria-hidden="true">
+                <ul className="mt-4 space-y-2 text-xs text-white/90 sm:text-sm">
+                  <li className="flex items-start gap-2">
+                    <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-whatsapp-green/20 text-whatsapp-green" aria-hidden="true">
                       ✓
                     </span>
-                    <span>Prioridad de reserva en módulos de 70 m² desde L. 8,000/mes</span>
+                    <span>Aviso directo por WhatsApp 48h antes de su publicación general.</span>
                   </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-selva-claro text-selva" aria-hidden="true">
+                  <li className="flex items-start gap-2">
+                    <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-whatsapp-green/20 text-whatsapp-green" aria-hidden="true">
                       ✓
                     </span>
-                    <span>Opción de adecuar acabados en preventa de nueva fase</span>
+                    <span>Prioridad de reserva en módulos de 70 m² desde L. 8,000/mes.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-whatsapp-green/20 text-whatsapp-green" aria-hidden="true">
+                      ✓
+                    </span>
+                    <span>Opción de personalizar adecuaciones interiores en preventa.</span>
                   </li>
                 </ul>
               </div>
 
-              <div className="mt-6 pt-4">
+              <form onSubmit={handleQuickWaitlistSubmit} className="mt-5 flex flex-col gap-2">
+                <label htmlFor={quickNameInputId} className="sr-only">
+                  Nombre comercial o personal
+                </label>
+                <input
+                  id={quickNameInputId}
+                  name="nombre"
+                  type="text"
+                  required
+                  value={quickName}
+                  onChange={(e) => setQuickName(e.target.value)}
+                  placeholder="Nombre comercial o personal"
+                  className="h-11 w-full rounded-lg bg-surface-pure px-3.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-terracotta-vivid"
+                />
+                <label htmlFor={quickSectorInputId} className="sr-only">
+                  Giro comercial
+                </label>
+                <input
+                  id={quickSectorInputId}
+                  name="rubro"
+                  type="text"
+                  required
+                  value={quickSector}
+                  onChange={(e) => setQuickSector(e.target.value)}
+                  placeholder="Giro comercial (ej. Farmacia, Bufete, Café)"
+                  className="h-11 w-full rounded-lg bg-surface-pure px-3.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-terracotta-vivid"
+                />
+                <button
+                  type="submit"
+                  className="btn-accent mt-0.5 min-h-12 w-full rounded-lg text-sm shadow-md"
+                >
+                  <span>Inscribirme en la Lista Prioritaria</span>
+                  <span aria-hidden="true">→</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => openWaitlistModal("Próxima liberación o nueva fase comercial (70 m²)")}
                   data-testid="waitlist-dashed-cta"
-                  className="btn-accent min-h-12 w-full text-sm shadow-sm"
+                  className="inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90 transition hover:bg-white/15"
                 >
-                  <span>Unirme a lista prioritaria</span>
-                  <span aria-hidden="true">→</span>
+                  <span>Abrir formulario completo</span>
+                  <span aria-hidden="true">↗</span>
                 </button>
-              </div>
+              </form>
             </article>
           </div>
 
@@ -1430,13 +1513,13 @@ export function PlazaInteractiveSection({
                   aria-label={`Ir al módulo ${idx + 1}: ${slideTitle}`}
                   aria-current={isActive ? "true" : undefined}
                   className={`flex min-h-11 min-w-7 cursor-pointer items-center justify-center px-1 touch-manipulation transition ${
-                    isActive ? "text-azul" : "text-crema hover:text-piedra"
+                    isActive ? "text-terracotta-vivid" : "text-outline-variant hover:text-on-surface-variant"
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`block h-2.5 rounded-full transition-all duration-200 ${
-                      isActive ? "w-7 bg-azul" : "w-2.5 bg-current"
+                    className={`block h-1.5 rounded-full transition-all duration-200 ${
+                      isActive ? "w-5 bg-terracotta-vivid" : "w-1.5 bg-current"
                     }`}
                   />
                 </button>
