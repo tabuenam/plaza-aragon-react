@@ -611,181 +611,187 @@ export function PlazaInteractiveSection({
   return (
     <>
       <section className="relative overflow-hidden rounded-b-2xl bg-navy-deep text-surface-pure shadow-xl lg:rounded-b-3xl">
-        <div className="mx-auto max-w-[1240px] px-4 pt-6 pb-10 sm:px-6 sm:pt-8 sm:pb-12 lg:px-8 lg:py-14">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
-            <div className="flex flex-col gap-4 lg:col-span-7">
-              <div className="flex flex-col gap-2">
-                <div className="inline-flex items-center gap-1.5 self-start rounded-full bg-white/10 px-3 py-1 backdrop-blur-md ring-1 ring-white/15">
-                  <svg className="h-3.5 w-3.5 shrink-0 text-terracotta-vivid" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
-                  </svg>
-                  <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-white/90">
-                    Centro Olanchito · Contiguo a Hotel Olanchito
-                  </span>
-                </div>
+        {/* Desktop Full-Bleed Right-Anchored Architectural Facade Background */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[62%] lg:block xl:w-[60%]"
+          aria-hidden="true"
+        >
+          <Image
+            src="/images/plaza-facade.png"
+            alt="Fachada comercial moderna Plaza Aragón en Olanchito"
+            fill
+            priority
+            sizes="(min-width: 1024px) 62vw, 100vw"
+            className="object-cover object-center"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, #0b192c 0%, rgba(11, 25, 44, 0.92) 14%, rgba(11, 25, 44, 0.5) 32%, rgba(11, 25, 44, 0.08) 56%, rgba(11, 25, 44, 0.02) 100%)",
+            }}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-navy-deep/70 via-navy-deep/20 to-transparent" />
+        </div>
 
-                <span
-                  data-testid="hero-availability-badge"
-                  className="inline-flex items-center gap-2 self-start rounded-full bg-badge-occupied-bg/15 px-3 py-1 text-xs font-semibold tracking-wide text-badge-occupied-bg ring-1 ring-whatsapp-green/25"
-                >
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp-green opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-whatsapp-green" />
-                  </span>
-                  <span>{statusSummaryText}</span>
+        <span className="hidden lg:inline-flex absolute bottom-6 right-6 xl:right-10 z-10 rounded-lg bg-navy-deep/75 px-3 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-md ring-1 ring-white/15">
+          Avenida el Caliche · Alto flujo garantizado
+        </span>
+
+        <div className="relative z-10 mx-auto max-w-[1240px] px-4 pt-6 pb-10 sm:px-6 sm:pt-8 sm:pb-12 lg:px-8 lg:py-16 xl:py-20">
+          <div className="flex flex-col gap-4 lg:max-w-[590px] xl:max-w-[630px]">
+            <div className="flex flex-col gap-2">
+              <div className="inline-flex items-center gap-1.5 self-start rounded-full bg-white/10 px-3 py-1 backdrop-blur-md ring-1 ring-white/15">
+                <svg className="h-3.5 w-3.5 shrink-0 text-terracotta-vivid" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+                </svg>
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-white/90">
+                  Centro Olanchito · Contiguo a Hotel Olanchito
                 </span>
               </div>
 
-              <div className="space-y-2.5">
-                <h1 className="hero-fluid-title font-display font-bold text-white">
-                  Tu negocio en el corazón de la{" "}
-                  <span className="text-secondary-fixed-dim">ciudad cívica</span>
-                </h1>
-                <p className="max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
-                  Locales comerciales modernos de 70 m² con vitrina panorámica, baño privado y medidor independiente en Olanchito, Yoro.
-                </p>
-              </div>
-
-              {/* Mobile Architectural Facade Image Frame */}
-              <div className="relative aspect-16/9 w-full overflow-hidden rounded-xl bg-tertiary-container/30 shadow-lg ring-1 ring-white/10 lg:hidden">
-                <Image
-                  src="/images/plaza-facade.png"
-                  alt="Fachada comercial moderna Plaza Aragón en Olanchito"
-                  fill
-                  priority
-                  sizes="100vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-navy-deep/90 via-transparent to-transparent p-3">
-                  <span className="rounded bg-navy-deep/65 px-2.5 py-1 text-xs font-semibold text-white/95 backdrop-blur-sm">
-                    Avenida el Caliche · Alto flujo garantizado
-                  </span>
-                </div>
-              </div>
-
-              {/* 3 Highlight Value Metrics Mini Cards */}
-              <dl
-                aria-label="Indicadores clave de arrendamiento"
-                className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+              <span
+                data-testid="hero-availability-badge"
+                className="inline-flex items-center gap-2 self-start rounded-full bg-badge-occupied-bg/15 px-3 py-1 text-xs font-semibold tracking-wide text-badge-occupied-bg ring-1 ring-whatsapp-green/25"
               >
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-sm transition hover:bg-white/10">
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-terracotta-vivid/20 text-secondary-fixed-dim"
-                    aria-hidden="true"
-                  >
-                    <span className="font-display text-lg font-bold">L</span>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="sr-only">Precio mensual</dt>
-                    <dd className="flex items-baseline gap-1 whitespace-nowrap">
-                      <span className="font-display text-base font-bold tabular-nums text-white xl:text-lg">L. 8,000</span>
-                      <span className="text-xs font-medium text-white/65">/ mes</span>
-                    </dd>
-                    <p className="mt-0.5 text-xs leading-snug text-white/75">
-                      Sin cuotas ocultas
-                    </p>
-                  </div>
-                </div>
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp-green opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-whatsapp-green" />
+                </span>
+                <span>{statusSummaryText}</span>
+              </span>
+            </div>
 
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-sm transition hover:bg-white/10">
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-fixed-dim/20 text-primary-fixed-dim"
-                    aria-hidden="true"
-                  >
-                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                      />
-                    </svg>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="sr-only">Duración de contrato</dt>
-                    <dd className="whitespace-nowrap font-display text-base font-bold tabular-nums text-white xl:text-lg">
-                      Desde 6 meses
-                    </dd>
-                    <p className="mt-0.5 text-xs leading-snug text-white/75">
-                      Contrato flexible
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-sm transition hover:bg-white/10">
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-whatsapp-green/20 text-whatsapp-green"
-                    aria-hidden="true"
-                  >
-                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M3 9l1.5-4.5A2 2 0 0 1 6.4 3h11.2a2 2 0 0 1 1.9 1.5L21 9m-18 0a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2m-5 0h18m-13 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"
-                      />
-                    </svg>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="sr-only">Acceso y superficie</dt>
-                    <dd className="whitespace-nowrap font-display text-base font-bold text-white xl:text-lg">
-                      Planta baja • 70 m²
-                    </dd>
-                    <p className="mt-0.5 text-xs leading-snug text-white/75">
-                      Acceso a pie de calle
-                    </p>
-                  </div>
-                </div>
-              </dl>
-
-              {/* Conversion CTAs */}
-              <div className="mt-1 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                <a
-                  href="#lista-espera-card"
-                  className="btn-accent min-h-13 w-full shadow-md sm:w-auto sm:px-6"
-                >
-                  <span>{freeCount > 0 ? "Ver locales disponibles" : "Unirme a la lista de espera"}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-                <a
-                  href={heroWhatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-whatsapp min-h-13 w-full shadow-md sm:w-auto sm:px-6"
-                  data-testid="hero-whatsapp-cta"
-                >
-                  <WhatsAppGlyph variant="black" className="h-5 w-5 shrink-0" size={20} />
-                  <span>Consultar por WhatsApp</span>
-                </a>
-              </div>
-
-              <p className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-white/70 sm:justify-start sm:text-left">
-                <svg className="h-4 w-4 shrink-0 text-secondary-fixed-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span>A 120m del Parque Central · 2 min caminando</span>
+            <div className="space-y-2.5">
+              <h1 className="hero-fluid-title font-display font-bold text-white">
+                Tu negocio en el corazón de la{" "}
+                <span className="text-secondary-fixed-dim">ciudad cívica</span>
+              </h1>
+              <p className="max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
+                Locales comerciales modernos de 70 m² con vitrina panorámica, baño privado y medidor independiente en Olanchito, Yoro.
               </p>
             </div>
 
-            {/* Desktop Architectural Facade Image Frame */}
-            <div className="hidden lg:block lg:col-span-5">
-              <div className="relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-tertiary-container/30 shadow-2xl ring-1 ring-white/15">
-                <Image
-                  src="/images/plaza-facade.png"
-                  alt="Fachada comercial moderna Plaza Aragón en Olanchito"
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 42vw, 100vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-navy-deep/90 via-navy-deep/15 to-transparent p-4">
-                  <span className="rounded-lg bg-navy-deep/75 px-3 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-sm ring-1 ring-white/10">
-                    Avenida el Caliche · Alto flujo garantizado
-                  </span>
-                </div>
+            {/* Mobile Architectural Facade Image Frame */}
+            <div className="relative aspect-16/9 w-full overflow-hidden rounded-xl bg-tertiary-container/30 shadow-lg ring-1 ring-white/10 lg:hidden">
+              <Image
+                src="/images/plaza-facade.png"
+                alt="Fachada comercial moderna Plaza Aragón en Olanchito"
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 flex items-end bg-gradient-to-t from-navy-deep/90 via-transparent to-transparent p-3">
+                <span className="rounded bg-navy-deep/65 px-2.5 py-1 text-xs font-semibold text-white/95 backdrop-blur-sm">
+                  Avenida el Caliche
+                </span>
               </div>
             </div>
+
+            {/* 3 Highlight Value Metrics Mini Cards */}
+            <dl
+              aria-label="Indicadores clave de arrendamiento"
+              className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+            >
+              <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-navy-deep/70 p-3.5 backdrop-blur-md transition hover:border-white/25 hover:bg-navy-deep/85">
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-terracotta-vivid/20 text-secondary-fixed-dim"
+                  aria-hidden="true"
+                >
+                  <span className="font-display text-lg font-bold">L</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <dt className="sr-only">Precio mensual</dt>
+                  <dd className="flex flex-wrap items-baseline gap-x-1 font-display text-lg font-bold tabular-nums leading-tight text-white">
+                    <span>L. 8,000</span>
+                    <span className="font-sans text-xs font-medium text-white/70">/ mes</span>
+                  </dd>
+                  <p className="mt-0.5 text-xs leading-snug text-white/75">
+                    Sin cuotas ocultas
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-navy-deep/70 p-3.5 backdrop-blur-md transition hover:border-white/25 hover:bg-navy-deep/85">
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-fixed-dim/20 text-primary-fixed-dim"
+                  aria-hidden="true"
+                >
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    />
+                  </svg>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <dt className="sr-only">Duración de contrato</dt>
+                  <dd className="font-display text-lg font-bold tabular-nums leading-tight text-white">
+                    Desde 6 meses
+                  </dd>
+                  <p className="mt-0.5 text-xs leading-snug text-white/75">
+                    Contrato flexible
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-navy-deep/70 p-3.5 backdrop-blur-md transition hover:border-white/25 hover:bg-navy-deep/85">
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-whatsapp-green/20 text-whatsapp-green"
+                  aria-hidden="true"
+                >
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M3 9l1.5-4.5A2 2 0 0 1 6.4 3h11.2a2 2 0 0 1 1.9 1.5L21 9m-18 0a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2m-5 0h18m-13 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"
+                    />
+                  </svg>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <dt className="sr-only">Acceso y superficie</dt>
+                  <dd className="font-display text-lg font-bold tabular-nums leading-tight text-white">
+                    70 m²
+                  </dd>
+                  <p className="mt-0.5 text-xs leading-snug text-white/75">
+                    Planta baja · Pie de calle
+                  </p>
+                </div>
+              </div>
+            </dl>
+
+            {/* Conversion CTAs */}
+            <div className="mt-1 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <a
+                href="#lista-espera-card"
+                className="btn-accent min-h-13 w-full shadow-md sm:w-auto sm:px-6"
+              >
+                <span>{freeCount > 0 ? "Ver locales disponibles" : "Unirme a la lista de espera"}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                href={heroWhatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-whatsapp min-h-13 w-full shadow-md sm:w-auto sm:px-6"
+                data-testid="hero-whatsapp-cta"
+              >
+                <WhatsAppGlyph variant="black" className="h-5 w-5 shrink-0" size={20} />
+                <span>Consultar por WhatsApp</span>
+              </a>
+            </div>
+
+            <p className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-white/75 sm:justify-start sm:text-left">
+              <svg className="h-4 w-4 shrink-0 text-secondary-fixed-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>A 120m del Parque Central · 2 min caminando</span>
+            </p>
           </div>
         </div>
       </section>

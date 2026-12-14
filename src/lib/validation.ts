@@ -4,18 +4,21 @@ import type {
   FormState,
   PaymentType,
   SpaceStatus,
+  VacancySource,
 } from "./types.ts";
 
 const VALID_SPACE_STATUSES: readonly SpaceStatus[] = ["available", "occupied", "construction"];
 const VALID_PAYMENT_TYPES: readonly PaymentType[] = ["rent", "electricity"];
 const VALID_EXPENSE_CATEGORIES: readonly ExpenseCategory[] = ["construction", "operating"];
 const VALID_FINANCING_MODES: readonly FinancingMode[] = ["cash", "financed"];
+const VALID_VACANCY_SOURCES: readonly VacancySource[] = ["auto", "manual"];
 
 export const MAX_BUSINESS_NAME_LENGTH = 80;
 export const MAX_BUSINESS_DESCRIPTION_LENGTH = 350;
 export const MAX_SPACE_IMAGE_BYTES = 4 * 1024 * 1024;
 export const MAX_EXPENSE_REASON_LENGTH = 200;
 export const MAX_EXPENSE_RECEIPT_BYTES = 4 * 1024 * 1024;
+export const MAX_VACANCY_NOTE_LENGTH = 240;
 
 export function isValidSpaceStatus(status: string): status is SpaceStatus {
   return (VALID_SPACE_STATUSES as readonly string[]).includes(status);
@@ -31,6 +34,10 @@ export function isValidExpenseCategory(category: string): category is ExpenseCat
 
 export function isValidFinancingMode(mode: string): mode is FinancingMode {
   return (VALID_FINANCING_MODES as readonly string[]).includes(mode);
+}
+
+export function isValidVacancySource(source: string): source is VacancySource {
+  return (VALID_VACANCY_SOURCES as readonly string[]).includes(source);
 }
 
 export function validateSpaceBusinessShowcaseInput(input: {
@@ -257,6 +264,35 @@ export function validateModuleFinancingInput(input: {
     ) {
       return { ok: false, message: "La prima o efectivo invertido debe ser mayor o igual a 0." };
     }
+  }
+  return null;
+}
+
+export function validateVacancyInput(input: {
+  spaceId: string;
+  periodMonth: number;
+  periodYear: number;
+  note?: string | null;
+  source?: string;
+}): FormState | null {
+  if (!input.spaceId.trim()) {
+    return { ok: false, message: "Seleccione un módulo comercial." };
+  }
+  if (!Number.isInteger(input.periodMonth) || input.periodMonth < 1 || input.periodMonth > 12) {
+    return { ok: false, message: "Seleccione un mes válido." };
+  }
+  if (!Number.isInteger(input.periodYear) || input.periodYear < 2020 || input.periodYear > 2100) {
+    return { ok: false, message: "Seleccione un año válido." };
+  }
+  if (input.source !== undefined && !isValidVacancySource(input.source)) {
+    return { ok: false, message: "El origen de la vacancia no es válido." };
+  }
+  const trimmedNote = (input.note ?? "").trim();
+  if (trimmedNote.length > MAX_VACANCY_NOTE_LENGTH) {
+    return {
+      ok: false,
+      message: `La nota no puede exceder ${MAX_VACANCY_NOTE_LENGTH} caracteres.`,
+    };
   }
   return null;
 }

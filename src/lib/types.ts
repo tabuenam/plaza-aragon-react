@@ -3,6 +3,17 @@ export type PaymentStatus = "pending" | "verified" | "rejected";
 export type PaymentType = "rent" | "electricity";
 export type ExpenseCategory = "construction" | "operating";
 export type FinancingMode = "cash" | "financed";
+export type VacancySource = "auto" | "manual";
+
+export type SpaceVacancy = {
+  id: string;
+  space_id: string;
+  period_month: number;
+  period_year: number;
+  source: VacancySource;
+  note: string | null;
+  created_at: string;
+};
 
 export type Space = {
   id: string;
@@ -135,7 +146,11 @@ export type ModuleProfitabilityMetrics = {
   paybackMonthsRemaining: number | null;
   occupancyRate: number | null;
   occupiedMonths: number;
+  vacantMonths: number;
   trackedMonths: number;
+  recordedVacancyCount: number;
+  historicalVacancyRatePct: number | null;
+  vacancies: SpaceVacancy[];
   financingMode: FinancingMode;
   financing: ModuleFinancing | null;
   monthlyDebtService: number;
@@ -168,6 +183,8 @@ export type PlazaProfitabilitySummary = {
   annual_operating_expense: number;
   totalAnnualNoi: number;
   totalAnnualCashFlow: number;
+  totalRecordedVacancies: number;
+  overallOccupancyRate: number | null;
   topPerformingModule: {
     spaceId: string;
     spaceName: string;

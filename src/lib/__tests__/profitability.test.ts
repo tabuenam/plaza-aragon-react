@@ -7,7 +7,7 @@ import {
   calculateOccupancyRate,
   calculatePlazaSummary,
 } from "../profitability.ts";
-import type { ModuleExpense, ModuleFinancing } from "../types.ts";
+import type { ModuleExpense, ModuleFinancing, SpaceVacancy } from "../types.ts";
 
 describe("profitability & amortization utilities", () => {
   describe("calculateMonthlyDebtService", () => {
@@ -57,11 +57,45 @@ describe("profitability & amortization utilities", () => {
       assert.equal(result.occupancyRate, 75);
     });
 
-    it("returns null occupancyRate when there are no leases", () => {
+    it("returns null occupancyRate when there are no leases and no vacancies", () => {
       const result = calculateOccupancyRate([], "2026-11-15");
       assert.equal(result.occupancyRate, null);
       assert.equal(result.trackedMonths, 0);
       assert.equal(result.occupiedMonths, 0);
+      assert.equal(result.vacantMonths, 0);
+    });
+
+    it("computes 0% occupancy when space has recorded vacancies and no leases", () => {
+      const result = calculateOccupancyRate([], "2026-12-15", [
+        { period_year: 2026, period_month: 10 },
+        { period_year: 2026, period_month: 11 },
+      ]);
+      assert.equal(result.trackedMonths, 2);
+      assert.equal(result.occupiedMonths, 0);
+      assert.equal(result.vacantMonths, 2);
+      assert.equal(result.occupancyRate, 0);
+    });
+
+    it("counts explicit vacancy overrides, inter-lease gaps, and pre-lease vacancies without double counting", () => {
+      const result = calculateOccupancyRate(
+        [
+          { start_date: "2026-03-01", end_date: "2026-05-31", active: false },
+          { start_date: "2026-08-01", end_date: "2026-12-31", active: true },
+        ],
+        "2026-09-15",
+        [
+          { period_year: 2026, period_month: 1 }, // pre-lease vacancy
+          { period_year: 2026, period_month: 6 }, // inter-lease gap (already vacant, should not double-count)
+          { period_year: 2026, period_month: 5 }, // overrides lease month as vacant
+        ]
+      );
+      // Tracked from Mar..Sep = 7 months + Jan pre-lease = 8 tracked months.
+      // Occupied: Mar, Apr, Aug, Sep = 4 months.
+      // Vacant: Jan (pre-lease), May (override), Jun (gap), Jul (gap) = 4 months.
+      assert.equal(result.trackedMonths, 8);
+      assert.equal(result.occupiedMonths, 4);
+      assert.equal(result.vacantMonths, 4);
+      assert.equal(result.occupancyRate, 50);
     });
   });
 
@@ -378,6 +412,58 @@ describe("profitability & amortization utilities", () => {
       // NOI = 114,000 - 12,000 = 102,000
       assert.equal(withoutBudget.noi, 102_000);
     });
+
+    it("includes sorted vacancies, recordedVacancyCount, and historicalVacancyRatePct in module metrics", () => {
+      const vacancies: SpaceVacancy[] = [
+        {
+          id: "v1",
+          space_id: "space-1",
+          period_year: 2026,
+          period_month: 4,
+          source: "auto",
+          note: "Registro automático",
+          created_at: "2026-05-15T12:00:00Z",
+        },
+        {
+          id: "v2",
+          space_id: "space-1",
+          period_year: 2026,
+          period_month: 5,
+          source: "manual",
+          note: "Remodelación",
+          created_at: "2026-06-01T12:00:00Z",
+        },
+      ];
+
+      const metrics = calculateModuleProfitability({
+        space: baseSpace,
+        leases: [
+          {
+            id: "lease-1",
+            space_id: "space-1",
+            start_date: "2026-01-01",
+            end_date: "2026-03-31",
+            monthly_rent: 10_000,
+            active: false,
+          },
+        ],
+        payments: [],
+        expenses: [],
+        financing: null,
+        vacancies,
+        referenceDateIso: "2026-06-15",
+      });
+
+      assert.equal(metrics.recordedVacancyCount, 2);
+      assert.equal(metrics.vacancies[0].period_month, 5);
+      assert.equal(metrics.vacancies[1].period_month, 4);
+      // Jan..Jun = 6 tracked months; Jan..Mar occupied (3), Apr..Jun vacant (3)
+      assert.equal(metrics.trackedMonths, 6);
+      assert.equal(metrics.occupiedMonths, 3);
+      assert.equal(metrics.vacantMonths, 3);
+      assert.equal(metrics.occupancyRate, 50);
+      assert.equal(metrics.historicalVacancyRatePct, 50);
+    });
   });
 
   describe("calculatePlazaSummary", () => {
@@ -430,6 +516,9 @@ describe("profitability & amortization utilities", () => {
       );
       // Local 2 has 19.2% cap rate vs Local 1 12%
       assert.equal(summary.topPerformingModule?.spaceId, "s2");
+      assert.equal(summary.totalRecordedVacancies, 0);
+      // s1 has 11 tracked/occupied months (Jan..Nov 2026), s2 has 0 -> overall 100%
+      assert.equal(summary.overallOccupancyRate, 100);
     });
   });
 });
