@@ -44,10 +44,10 @@ const BUSINESS_SECTORS = [
   "Cafetería / Gastronomía",
   "Servicios Financieros / Cooperativa",
   "Tienda de Tecnología / Óptica",
-  "Otro giro comercial",
+  "Otro rubro comercial",
 ];
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 function legacyCopy(text: string): boolean {
   const field = Object.assign(document.createElement("textarea"), { value: text });
@@ -584,7 +584,7 @@ export function PlazaInteractiveSection({
       "Hola, quiero unirme a la *Lista de Espera Prioritaria* de Plaza Aragón en Olanchito:",
       `• *Nombre / Empresa:* ${trimmedName}`,
       `• *Teléfono:* ${trimmedPhone}`,
-      `• *Giro comercial:* ${sector}`,
+      `• *Rubro comercial:* ${sector}`,
       `• *Espacio de interés:* ${preselectedUnit}`,
       `• *Plazo estimado:* ${timeframe}`,
     ];
@@ -875,9 +875,8 @@ export function PlazaInteractiveSection({
           className="relative mt-8"
         >
           <div
-            className={`mb-4 flex items-center justify-between gap-3 ${
-              hideDesktopControls ? "lg:hidden" : ""
-            }`}
+            className={`mb-4 flex items-center justify-between gap-3 ${hideDesktopControls ? "lg:hidden" : ""
+              }`}
           >
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-piedra">
               <span>Desliza para explorar los módulos</span>
@@ -949,11 +948,9 @@ export function PlazaInteractiveSection({
                 <div
                   inert={canFlip && isFlipped ? true : undefined}
                   aria-hidden={canFlip && isFlipped ? true : undefined}
-                  className={`card flex flex-col justify-between transition duration-200 hover:shadow-md ${
-                    canFlip ? "flip-card-face flip-card-face-front" : "h-full"
-                  } ${canFlip && isFlipped ? "pointer-events-none z-1" : "z-2"} ${
-                    isHighlighted ? "ring-2 ring-primary-container shadow-lg" : ""
-                  }`}
+                  className={`card flex flex-col justify-between transition duration-200 hover:shadow-md ${canFlip ? "flip-card-face flip-card-face-front" : "h-full"
+                    } ${canFlip && isFlipped ? "pointer-events-none z-1" : "z-2"} ${isHighlighted ? "ring-2 ring-primary-container shadow-lg" : ""
+                    }`}
                 >
                   <div>
                     <SpaceGallery
@@ -1067,11 +1064,10 @@ export function PlazaInteractiveSection({
                           aria-label={`Compartir ${meta.title}`}
                           aria-haspopup="dialog"
                           aria-expanded={isShareMenuOpen}
-                          className={`peer inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg transition duration-150 active:scale-[0.97] touch-manipulation ${
-                            isFree
+                          className={`peer inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg transition duration-150 active:scale-[0.97] touch-manipulation ${isFree
                               ? "bg-surface-container text-primary hover:bg-surface-container-high"
                               : "bg-surface-slate text-primary hover:bg-surface-container-highest"
-                          }`}
+                            }`}
                         >
                           {copiedState[space.id] === "copied" ? (
                             <svg
@@ -1103,22 +1099,20 @@ export function PlazaInteractiveSection({
 
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute -top-9 right-0 z-20 whitespace-nowrap rounded-lg bg-tinta px-2.5 py-1 text-[11px] font-bold text-white shadow-md transition-opacity duration-150 ${
-                            isShareMenuOpen ||
-                            copiedState[space.id] ||
-                            dismissedTooltipId === space.id
+                          className={`pointer-events-none absolute -top-9 right-0 z-20 whitespace-nowrap rounded-lg bg-tinta px-2.5 py-1 text-[11px] font-bold text-white shadow-md transition-opacity duration-150 ${isShareMenuOpen ||
+                              copiedState[space.id] ||
+                              dismissedTooltipId === space.id
                               ? "opacity-0"
                               : "opacity-0 peer-hover:opacity-100 peer-focus-visible:opacity-100"
-                          }`}
+                            }`}
                         >
                           Compartir
                         </span>
 
                         <span
                           role="status"
-                          className={`pointer-events-none absolute -top-10 right-0 z-20 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-bold text-white shadow-md transition-opacity duration-150 ${
-                            copiedState[space.id] === "failed" ? "bg-barro" : "bg-tinta"
-                          } ${copiedState[space.id] ? "opacity-100" : "opacity-0"}`}
+                          className={`pointer-events-none absolute -top-10 right-0 z-20 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-bold text-white shadow-md transition-opacity duration-150 ${copiedState[space.id] === "failed" ? "bg-barro" : "bg-tinta"
+                            } ${copiedState[space.id] ? "opacity-100" : "opacity-0"}`}
                         >
                           {copiedMessage[space.id] ?? ""}
                         </span>
@@ -1280,9 +1274,8 @@ export function PlazaInteractiveSection({
                   inert={!isFlipped ? true : undefined}
                   aria-hidden={!isFlipped ? true : undefined}
                   data-testid={`space-back-face-${idx + 1}`}
-                  className={`card flip-card-face flip-card-face-back flex flex-col justify-between bg-gradient-to-b from-white via-white to-arena/65 transition duration-200 hover:shadow-md ${
-                    isFlipped ? "z-2" : "pointer-events-none z-1"
-                  } ${isHighlighted ? "ring-2 ring-turquesa shadow-lg" : ""}`}
+                  className={`card flip-card-face flip-card-face-back flex flex-col justify-between bg-gradient-to-b from-white via-white to-arena/65 transition duration-200 hover:shadow-md ${isFlipped ? "z-2" : "pointer-events-none z-1"
+                    } ${isHighlighted ? "ring-2 ring-turquesa shadow-lg" : ""}`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -1376,13 +1369,11 @@ export function PlazaInteractiveSection({
                   role="group"
                   aria-roledescription="diapositiva"
                   aria-label={`${idx + 1} de ${totalSlides}`}
-                  className={`scroll-mt-24 flex w-[86%] shrink-0 snap-center flex-col sm:w-[72%] md:w-[46%] lg:w-[calc((100%-2.5rem)/3)] lg:snap-start ${
-                    canFlip ? "flip-card-scene" : ""
-                  } ${
-                    isShareMenuOpen
+                  className={`scroll-mt-24 flex w-[86%] shrink-0 snap-center flex-col sm:w-[72%] md:w-[46%] lg:w-[calc((100%-2.5rem)/3)] lg:snap-start ${canFlip ? "flip-card-scene" : ""
+                    } ${isShareMenuOpen
                       ? "relative z-20"
                       : "relative transition duration-200 hover:-translate-y-0.5"
-                  }`}
+                    }`}
                 >
                   {canFlip ? (
                     <div
@@ -1462,7 +1453,7 @@ export function PlazaInteractiveSection({
                   className="h-11 w-full rounded-lg bg-surface-pure px-3.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-terracotta-vivid"
                 />
                 <label htmlFor={quickSectorInputId} className="sr-only">
-                  Giro comercial
+                  Rubro comercial
                 </label>
                 <input
                   id={quickSectorInputId}
@@ -1471,7 +1462,7 @@ export function PlazaInteractiveSection({
                   required
                   value={quickSector}
                   onChange={(e) => setQuickSector(e.target.value)}
-                  placeholder="Giro comercial (ej. Farmacia, Bufete, Café)"
+                  placeholder="Rubro comercial (ej. Farmacia, Bufete, Café)"
                   className="h-11 w-full rounded-lg bg-surface-pure px-3.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-terracotta-vivid"
                 />
                 <button
@@ -1501,9 +1492,8 @@ export function PlazaInteractiveSection({
           <nav
             aria-label="Seleccionar módulo comercial"
             data-testid="carousel-markers"
-            className={`mt-4 flex flex-wrap items-center justify-center gap-1.5 ${
-              hideDesktopControls ? "lg:hidden" : ""
-            }`}
+            className={`mt-4 flex flex-wrap items-center justify-center gap-1.5 ${hideDesktopControls ? "lg:hidden" : ""
+              }`}
           >
             {Array.from({ length: totalSlides }).map((_, idx) => {
               const isActive = activeSlide === idx;
@@ -1518,15 +1508,13 @@ export function PlazaInteractiveSection({
                   onClick={() => scrollToSlide(idx)}
                   aria-label={`Ir al módulo ${idx + 1}: ${slideTitle}`}
                   aria-current={isActive ? "true" : undefined}
-                  className={`flex min-h-11 min-w-7 cursor-pointer items-center justify-center px-1 touch-manipulation transition ${
-                    isActive ? "text-terracotta-vivid" : "text-outline-variant hover:text-on-surface-variant"
-                  }`}
+                  className={`flex min-h-11 min-w-7 cursor-pointer items-center justify-center px-1 touch-manipulation transition ${isActive ? "text-terracotta-vivid" : "text-outline-variant hover:text-on-surface-variant"
+                    }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`block h-1.5 rounded-full transition-all duration-200 ${
-                      isActive ? "w-5 bg-terracotta-vivid" : "w-1.5 bg-current"
-                    }`}
+                    className={`block h-1.5 rounded-full transition-all duration-200 ${isActive ? "w-5 bg-terracotta-vivid" : "w-1.5 bg-current"
+                      }`}
                   />
                 </button>
               );
@@ -1682,7 +1670,7 @@ export function PlazaInteractiveSection({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor={sectorInputId} className="label">
-                      Giro comercial
+                      Rubro comercial
                     </label>
                     <select
                       id={sectorInputId}

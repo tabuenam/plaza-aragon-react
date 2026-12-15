@@ -422,7 +422,7 @@ export default async function HomePage() {
             </div>
 
             <aside
-              aria-label="Ficha técnica y giros recomendados"
+              aria-label="Ficha técnica y rubros recomendados"
               className="card flex flex-col gap-4 p-4 sm:p-5 lg:col-span-3"
             >
               <div>
@@ -452,11 +452,11 @@ export default async function HomePage() {
 
               <div className="border-t border-outline-variant/40 pt-3.5">
                 <h4 className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-primary">
-                  Giros comerciales ideales
+                  Rubros comerciales ideales
                 </h4>
                 <ul
                   className="mt-2.5 flex flex-wrap [flex-wrap:balance] gap-1.5"
-                  aria-label="Giros comerciales ideales"
+                  aria-label="Rubros comerciales ideales"
                 >
                   {RECOMMENDED_SECTORS.map((sector) => (
                     <li

@@ -336,206 +336,204 @@ export function EditSpaceModal({ space }: { space: Space }) {
             </button>
           </header>
 
-            <form ref={formRef} onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-5">
-              <input type="hidden" name="space_id" value={space.id} />
+          <form ref={formRef} onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-5">
+            <input type="hidden" name="space_id" value={space.id} />
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="sm:col-span-2">
-                  <label htmlFor={`name-${space.id}`} className="label">
-                    Nombre del local
-                  </label>
-                  <input
-                    id={`name-${space.id}`}
-                    name="name"
-                    type="text"
-                    required
-                    defaultValue={space.name}
-                    className="field min-h-11 text-sm"
-                    placeholder="Ej. Local 1 - Frente Principal"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor={`sort-order-${space.id}`} className="label">
-                    Orden de listado
-                  </label>
-                  <input
-                    id={`sort-order-${space.id}`}
-                    name="sort_order"
-                    type="number"
-                    min="1"
-                    defaultValue={space.sort_order}
-                    className="field min-h-11 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor={`modal-status-${space.id}`} className="label">
-                    Estado comercial
-                  </label>
-                  <select
-                    id={`modal-status-${space.id}`}
-                    name="status"
-                    value={selectedStatus}
-                    onChange={(e) => setSelectedStatus(e.target.value as SpaceStatus)}
-                    className="field min-h-11 text-sm"
-                  >
-                    <option value="available">Disponible</option>
-                    <option value="occupied">Ocupado</option>
-                    <option value="construction">En construcción</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor={`modal-price-${space.id}`} className="label">
-                    Cuota mensual base (HNL)
-                  </label>
-                  <input
-                    id={`modal-price-${space.id}`}
-                    name="price"
-                    type="number"
-                    min="0"
-                    step="any"
-                    required
-                    defaultValue={space.price}
-                    className="field min-h-11 text-sm"
-                  />
-                </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-2">
+                <label htmlFor={`name-${space.id}`} className="label">
+                  Nombre del local
+                </label>
+                <input
+                  id={`name-${space.id}`}
+                  name="name"
+                  type="text"
+                  required
+                  defaultValue={space.name}
+                  className="field min-h-11 text-sm"
+                  placeholder="Ej. Local 1 - Frente Principal"
+                />
               </div>
 
               <div>
-                <label htmlFor={`description-${space.id}`} className="label">
-                  Descripción comercial
+                <label htmlFor={`sort-order-${space.id}`} className="label">
+                  Orden de listado
                 </label>
-                <textarea
-                  id={`description-${space.id}`}
-                  name="description"
-                  rows={4}
-                  defaultValue={space.description}
-                  className="field min-h-24 resize-y text-sm"
-                  placeholder="Detalles sobre tamaño, vitrinas, servicios básicos, piso y beneficios..."
+                <input
+                  id={`sort-order-${space.id}`}
+                  name="sort_order"
+                  type="number"
+                  min="1"
+                  defaultValue={space.sort_order}
+                  className="field min-h-11 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor={`modal-status-${space.id}`} className="label">
+                  Estado comercial
+                </label>
+                <select
+                  id={`modal-status-${space.id}`}
+                  name="status"
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value as SpaceStatus)}
+                  className="field min-h-11 text-sm"
+                >
+                  <option value="available">Disponible</option>
+                  <option value="occupied">Ocupado</option>
+                  <option value="construction">En construcción</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor={`modal-price-${space.id}`} className="label">
+                  Cuota mensual base (HNL)
+                </label>
+                <input
+                  id={`modal-price-${space.id}`}
+                  name="price"
+                  type="number"
+                  min="0"
+                  step="any"
+                  required
+                  defaultValue={space.price}
+                  className="field min-h-11 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor={`description-${space.id}`} className="label">
+                Descripción comercial
+              </label>
+              <textarea
+                id={`description-${space.id}`}
+                name="description"
+                rows={4}
+                defaultValue={space.description}
+                className="field min-h-24 resize-y text-sm"
+                placeholder="Detalles sobre tamaño, vitrinas, servicios básicos, piso y beneficios..."
+              />
+            </div>
+
+            <SpacePhotoFieldset
+              title="Fotografías del local"
+              inputId={`file-upload-${space.id}`}
+              existingImages={existingImages}
+              newImageFiles={newImageFiles}
+              isCompressing={isCompressing}
+              fileInputRef={fileInputRef}
+              onFilesSelected={handleFilesSelected}
+              onRemoveExisting={handleRemoveExistingImage}
+              onRemoveNew={handleRemoveNewImage}
+              addLabel="Agregar fotografías"
+              existingAltPrefix="Foto"
+              newAltPrefix="Nueva"
+            />
+
+            <section
+              aria-labelledby={`business-showcase-heading-${space.id}`}
+              className={`space-y-4 rounded-2xl border p-4 transition ${selectedStatus === "occupied"
+                  ? "border-selva/35 bg-selva-claro/20"
+                  : "border-crema bg-arena/40"
+                }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h4
+                    id={`business-showcase-heading-${space.id}`}
+                    className="font-display text-base font-bold text-azul"
+                  >
+                    Negocio en el local (vitrina pública)
+                  </h4>
+                  <p className="mt-0.5 text-xs text-piedra">
+                    {selectedStatus === "occupied"
+                      ? "Se mostrará en el reverso de la tarjeta pública mientras al menos un campo tenga información."
+                      : "Solo se muestra públicamente en el catálogo cuando el local comercial está en estado «Ocupado»."}
+                  </p>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${selectedStatus === "occupied"
+                      ? "bg-selva-claro text-selva"
+                      : "bg-white text-piedra ring-1 ring-crema"
+                    }`}
+                >
+                  {selectedStatus === "occupied" ? "Visible si tiene datos" : "Oculto en catálogo"}
+                </span>
+              </div>
+
+              <div>
+                <label htmlFor={`business-name-${space.id}`} className="label">
+                  Nombre del negocio
+                </label>
+                <input
+                  id={`business-name-${space.id}`}
+                  name="business_name"
+                  type="text"
+                  maxLength={MAX_BUSINESS_NAME_LENGTH}
+                  defaultValue={space.business_name ?? ""}
+                  className="field min-h-11 text-sm"
+                  placeholder="Ej. Farmacia San José"
                 />
               </div>
 
-              <SpacePhotoFieldset
-                title="Fotografías del local"
-                inputId={`file-upload-${space.id}`}
-                existingImages={existingImages}
-                newImageFiles={newImageFiles}
-                isCompressing={isCompressing}
-                fileInputRef={fileInputRef}
-                onFilesSelected={handleFilesSelected}
-                onRemoveExisting={handleRemoveExistingImage}
-                onRemoveNew={handleRemoveNewImage}
-                addLabel="Agregar fotografías"
-                existingAltPrefix="Foto"
-                newAltPrefix="Nueva"
-              />
-
-              <section
-                aria-labelledby={`business-showcase-heading-${space.id}`}
-                className={`space-y-4 rounded-2xl border p-4 transition ${
-                  selectedStatus === "occupied"
-                    ? "border-selva/35 bg-selva-claro/20"
-                    : "border-crema bg-arena/40"
-                }`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h4
-                      id={`business-showcase-heading-${space.id}`}
-                      className="font-display text-base font-bold text-azul"
-                    >
-                      Negocio en el local (vitrina pública)
-                    </h4>
-                    <p className="mt-0.5 text-xs text-piedra">
-                      {selectedStatus === "occupied"
-                        ? "Se mostrará en el reverso de la tarjeta pública mientras al menos un campo tenga información."
-                        : "Solo se muestra públicamente en el catálogo cuando el local comercial está en estado «Ocupado»."}
-                    </p>
-                  </div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                      selectedStatus === "occupied"
-                        ? "bg-selva-claro text-selva"
-                        : "bg-white text-piedra ring-1 ring-crema"
-                    }`}
-                  >
-                    {selectedStatus === "occupied" ? "Visible si tiene datos" : "Oculto en catálogo"}
-                  </span>
-                </div>
-
-                <div>
-                  <label htmlFor={`business-name-${space.id}`} className="label">
-                    Nombre del negocio
-                  </label>
-                  <input
-                    id={`business-name-${space.id}`}
-                    name="business_name"
-                    type="text"
-                    maxLength={MAX_BUSINESS_NAME_LENGTH}
-                    defaultValue={space.business_name ?? ""}
-                    className="field min-h-11 text-sm"
-                    placeholder="Ej. Farmacia San José"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor={`business-description-${space.id}`} className="label">
-                    Descripción breve del negocio
-                  </label>
-                  <textarea
-                    id={`business-description-${space.id}`}
-                    name="business_description"
-                    rows={3}
-                    maxLength={MAX_BUSINESS_DESCRIPTION_LENGTH}
-                    defaultValue={space.business_description ?? ""}
-                    className="field min-h-20 resize-y text-sm"
-                    placeholder="Giro comercial, productos o servicios principales que ofrece este inquilino..."
-                  />
-                  <p className="mt-1 text-[11px] text-piedra">
-                    Máximo {MAX_BUSINESS_DESCRIPTION_LENGTH} caracteres.
-                  </p>
-                </div>
-
-                <SpacePhotoFieldset
-                  title="Fotos del negocio"
-                  helperText="Compresión automática. Máximo 4 MB por fotografía."
-                  inputId={`business-file-upload-${space.id}`}
-                  existingImages={existingBusinessImages}
-                  newImageFiles={newBusinessImageFiles}
-                  isCompressing={isCompressingBusiness}
-                  fileInputRef={businessFileInputRef}
-                  onFilesSelected={handleBusinessFilesSelected}
-                  onRemoveExisting={handleRemoveExistingBusinessImage}
-                  onRemoveNew={handleRemoveNewBusinessImage}
-                  addLabel="Agregar fotos del negocio"
-                  existingAltPrefix="Foto del negocio"
-                  newAltPrefix="Nueva foto del negocio"
-                  highlightClassName="border-crema/90 bg-white/80"
+              <div>
+                <label htmlFor={`business-description-${space.id}`} className="label">
+                  Descripción breve del negocio
+                </label>
+                <textarea
+                  id={`business-description-${space.id}`}
+                  name="business_description"
+                  rows={3}
+                  maxLength={MAX_BUSINESS_DESCRIPTION_LENGTH}
+                  defaultValue={space.business_description ?? ""}
+                  className="field min-h-20 resize-y text-sm"
+                  placeholder="Rubro comercial, productos o servicios principales que ofrece este inquilino..."
                 />
-              </section>
+                <p className="mt-1 text-[11px] text-piedra">
+                  Máximo {MAX_BUSINESS_DESCRIPTION_LENGTH} caracteres.
+                </p>
+              </div>
 
-              <FormMessage state={state} />
+              <SpacePhotoFieldset
+                title="Fotos del negocio"
+                helperText="Compresión automática. Máximo 4 MB por fotografía."
+                inputId={`business-file-upload-${space.id}`}
+                existingImages={existingBusinessImages}
+                newImageFiles={newBusinessImageFiles}
+                isCompressing={isCompressingBusiness}
+                fileInputRef={businessFileInputRef}
+                onFilesSelected={handleBusinessFilesSelected}
+                onRemoveExisting={handleRemoveExistingBusinessImage}
+                onRemoveNew={handleRemoveNewBusinessImage}
+                addLabel="Agregar fotos del negocio"
+                existingAltPrefix="Foto del negocio"
+                newAltPrefix="Nueva foto del negocio"
+                highlightClassName="border-crema/90 bg-white/80"
+              />
+            </section>
 
-              <footer className="flex flex-col-reverse gap-2 border-t border-crema pt-4 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="btn-ghost min-h-11 text-sm py-2 px-4"
-                >
-                  Cancelar
-                </button>
-                <SubmitButton
-                  pendingText={isPending ? "Guardando…" : "Procesando…"}
-                  className="btn-primary min-h-11 text-sm py-2 px-5"
-                >
-                  Guardar cambios
-                </SubmitButton>
-              </footer>
-            </form>
+            <FormMessage state={state} />
+
+            <footer className="flex flex-col-reverse gap-2 border-t border-crema pt-4 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="btn-ghost min-h-11 text-sm py-2 px-4"
+              >
+                Cancelar
+              </button>
+              <SubmitButton
+                pendingText={isPending ? "Guardando…" : "Procesando…"}
+                className="btn-primary min-h-11 text-sm py-2 px-5"
+              >
+                Guardar cambios
+              </SubmitButton>
+            </footer>
+          </form>
         </div>
       </AdminDialog>
     </>
