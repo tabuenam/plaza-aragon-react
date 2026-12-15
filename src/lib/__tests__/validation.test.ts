@@ -5,11 +5,13 @@ import {
   isValidFinancingMode,
   isValidPaymentType,
   isValidSpaceStatus,
+  isValidVacancySource,
   MAX_BUSINESS_DESCRIPTION_LENGTH,
   MAX_BUSINESS_NAME_LENGTH,
   MAX_EXPENSE_REASON_LENGTH,
   MAX_EXPENSE_RECEIPT_BYTES,
   MAX_SPACE_IMAGE_BYTES,
+  MAX_VACANCY_NOTE_LENGTH,
   sanitizeStorageFileName,
   validateAdminPaymentInput,
   validateExpenseInput,
@@ -18,6 +20,7 @@ import {
   validatePaymentInput,
   validateSpaceBusinessShowcaseInput,
   validateSpaceUpdateInput,
+  validateVacancyInput,
 } from "../validation.ts";
 
 describe("domain validation utilities", () => {
@@ -528,6 +531,105 @@ describe("domain validation utilities", () => {
           termMonths: 0,
           monthlyOperatingExpense: 500,
           vacancyRatePct: Number.NaN,
+        })?.ok,
+        false
+      );
+    });
+  });
+
+  describe("Vacancy input validation", () => {
+    it("accepts valid manual and automatic vacancy inputs", () => {
+      assert.equal(isValidVacancySource("auto"), true);
+      assert.equal(isValidVacancySource("manual"), true);
+      assert.equal(isValidVacancySource("cron"), false);
+
+      assert.equal(
+        validateVacancyInput({
+          spaceId: "space-1",
+          periodMonth: 1,
+          periodYear: 2020,
+          note: null,
+          source: "manual",
+        }),
+        null
+      );
+
+      assert.equal(
+        validateVacancyInput({
+          spaceId: "space-1",
+          periodMonth: 12,
+          periodYear: 2100,
+          note: "x".repeat(MAX_VACANCY_NOTE_LENGTH),
+          source: "auto",
+        }),
+        null
+      );
+    });
+
+    it("rejects invalid vacancy inputs", () => {
+      assert.equal(
+        validateVacancyInput({
+          spaceId: "  ",
+          periodMonth: 11,
+          periodYear: 2026,
+        })?.ok,
+        false
+      );
+      assert.equal(
+        validateVacancyInput({
+          spaceId: "space-1",
+          periodMonth: 0,
+          periodYear: 2026,
+        })?.ok,
+        false
+      );
+      assert.equal(
+        validateVacancyInput({
+          spaceId: "space-1",
+          periodMonth: 13,
+          periodYear: 2026,
+        })?.ok,
+        false
+      );
+      assert.equal(
+        validateVacancyInput({
+          spaceId: "space-1",
+          periodMonth: 5.5,
+          periodYear: 2026,
+        })?.ok,
+        false
+      );
+      assert.equal(
+        validateVacancyInput({
+          spaceId: "space-1",
+          periodMonth: 11,
+          periodYear: 2019,
+        })?.ok,
+        false
+      );
+      assert.equal(
+        validateVacancyInput({
+          spaceId: "space-1",
+          periodMonth: 11,
+          periodYear: 2101,
+        })?.ok,
+        false
+      );
+      assert.equal(
+        validateVacancyInput({
+          spaceId: "space-1",
+          periodMonth: 11,
+          periodYear: 2026,
+          source: "invalid",
+        })?.ok,
+        false
+      );
+      assert.equal(
+        validateVacancyInput({
+          spaceId: "space-1",
+          periodMonth: 11,
+          periodYear: 2026,
+          note: "a".repeat(MAX_VACANCY_NOTE_LENGTH + 1),
         })?.ok,
         false
       );

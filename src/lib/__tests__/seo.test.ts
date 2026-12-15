@@ -128,7 +128,7 @@ describe("SEO and Generative Search Engine Configuration", () => {
   });
 
   describe("JSON-LD Structured Data (buildStructuredData)", () => {
-    it("includes 9 FAQ questions, telephone (+49 151 75088921 default), and PreOrder waitlist availability", () => {
+    it("includes 8 FAQ questions, telephone (+49 151 75088921 default), and PreOrder waitlist availability", () => {
       const mockSpaces: Space[] = [
         {
           id: "1",
@@ -152,7 +152,7 @@ describe("SEO and Generative Search Engine Configuration", () => {
       const stats = computeCatalogStats(mockSpaces);
       const data = buildStructuredData(mockSpaces, stats, "https://plaza-aragon.com");
 
-      assert.equal(FAQS.length, 9);
+      assert.equal(FAQS.length, 8);
 
       const graph = data["@graph"];
       const place = graph.find((node) => node["@type"] === "ShoppingCenter");
@@ -169,7 +169,7 @@ describe("SEO and Generative Search Engine Configuration", () => {
 
       const faqNode = graph.find((node) => node["@type"] === "FAQPage");
       assert.ok(faqNode && "mainEntity" in faqNode && faqNode.mainEntity);
-      assert.equal(faqNode.mainEntity.length, 9);
+      assert.equal(faqNode.mainEntity.length, 8);
     });
   });
 

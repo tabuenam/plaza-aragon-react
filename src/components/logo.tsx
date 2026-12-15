@@ -16,23 +16,64 @@ export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
   );
 }
 
-export function Logo({ light = false, subtitle = false }: { light?: boolean; subtitle?: boolean }) {
+export function Logo({
+  light = false,
+  subtitle = false,
+  variant = "default",
+}: {
+  light?: boolean;
+  subtitle?: boolean;
+  variant?: "default" | "stitch";
+}) {
+  const isStitch = variant === "stitch";
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <LogoMark className="h-9 w-9 shrink-0 shadow-2xs" />
-      <span className="flex flex-col">
-        <span className={`font-display text-xl font-bold tracking-tight leading-none ${light ? "text-white" : "text-azul"}`}>
-          Plaza <span className={light ? "text-maiz" : "text-barro"}>Aragón</span>
-        </span>
-        {subtitle && (
+    <span className="inline-flex min-w-0 items-center gap-2 sm:gap-2.5">
+      <LogoMark className="h-8 w-8 shrink-0 shadow-2xs sm:h-9 sm:w-9" />
+      <span className="flex min-w-0 flex-col">
+        <span
+          className={`font-display font-bold tracking-tight ${
+            isStitch ? "text-base sm:text-xl leading-tight" : "text-xl leading-none"
+          } ${light ? "text-white" : isStitch ? "text-primary" : "text-azul"}`}
+        >
+          Plaza{" "}
           <span
-            className={`mt-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] sm:tracking-[0.16em] leading-none ${
-              light ? "text-crema/75" : "text-piedra"
-            }`}
+            className={
+              light
+                ? isStitch
+                  ? "text-secondary-fixed-dim"
+                  : "text-maiz"
+                : isStitch
+                  ? "text-terracotta-vivid"
+                  : "text-barro"
+            }
           >
-            Olanchito · Honduras
+            Aragón
           </span>
-        )}
+        </span>
+        {subtitle &&
+          (isStitch ? (
+            <span
+              className={`mt-0.5 inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[0.04em] leading-none sm:gap-1.5 sm:text-[11px] sm:tracking-[0.08em] ${
+                light ? "text-white/75" : "text-on-surface-variant"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  light ? "bg-whatsapp-green" : "bg-badge-occupied-text"
+                }`}
+              />
+              <span>Olanchito · Honduras</span>
+            </span>
+          ) : (
+            <span
+              className={`mt-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] sm:tracking-[0.16em] leading-none ${
+                light ? "text-crema/75" : "text-piedra"
+              }`}
+            >
+              Olanchito · Honduras
+            </span>
+          ))}
       </span>
     </span>
   );

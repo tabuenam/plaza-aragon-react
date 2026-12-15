@@ -1,13 +1,14 @@
 "use client";
 
 import { useActionState, useId, useState, useTransition } from "react";
-import { deleteModuleExpenseAction } from "@/app/admin/actions";
+import { deleteModuleExpenseAction, syncVacanciesAction } from "@/app/admin/actions";
 import { AdminDialog } from "@/app/admin/admin-dialog";
 import { useAdminToast } from "@/app/admin/admin-toast";
 import { CreateExpenseModal } from "@/app/admin/rentabilidad/create-expense-modal";
 import { ModuleFinancingModal } from "@/app/admin/rentabilidad/module-financing-modal";
+import { VacancyManagerModal } from "@/app/admin/rentabilidad/vacancy-manager-modal";
 import { StatusBadge } from "@/components/status-badge";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, shortMonth } from "@/lib/format";
 import type {
   FormState,
   ModuleExpense,
@@ -417,18 +418,22 @@ function buildMetricEducation(mod: ModuleProfitabilityMetrics, metric: MetricKey
         currentValue:
           mod.occupancyRate !== null
             ? `${mod.occupancyRate.toFixed(0)}% (${mod.occupiedMonths}/${mod.trackedMonths} meses)`
-            : "Sin contratos",
+            : "Sin historial",
         meaning:
-          "Indica el porcentaje de meses que el módulo ha estado arrendado desde el inicio de su primer contrato registrado hasta el mes actual en Honduras.",
-        formula: "Ocupación (%) = (Meses con contrato vigente ÷ Meses totales rastreados) × 100",
+          "Indica el porcentaje de meses que el módulo ha estado arrendado desde su primer contrato o registro de vacancia hasta el mes actual en Honduras, integrando vacancias detectadas automáticamente cada día 15 y registros manuales.",
+        formula: "Ocupación (%) = (Meses ocupados ÷ Meses totales rastreados) × 100",
         steps: [
           { label: "Meses ocupados con contrato", value: `${mod.occupiedMonths} meses` },
-          { label: "Meses rastreados desde el primer contrato", value: `${mod.trackedMonths} meses` },
+          {
+            label: "Meses vacantes (historial + registro)",
+            value: `${mod.vacantMonths} meses (${mod.recordedVacancyCount} registrados)`,
+          },
+          { label: "Meses rastreados totales", value: `${mod.trackedMonths} meses` },
           {
             label: "Vacancia histórica observada",
             value:
-              mod.occupancyRate !== null
-                ? `${(100 - mod.occupancyRate).toFixed(1)}%`
+              mod.historicalVacancyRatePct !== null
+                ? `${mod.historicalVacancyRatePct.toFixed(1)}%`
                 : "Sin historial aún",
           },
           {
@@ -440,7 +445,7 @@ function buildMetricEducation(mod: ModuleProfitabilityMetrics, metric: MetricKey
             value:
               mod.occupancyRate !== null
                 ? `${mod.occupancyRate.toFixed(1)}% (${mod.occupiedMonths}/${mod.trackedMonths} meses)`
-                : "Sin contratos registrados",
+                : "Sin historial registrado",
             highlight: true,
           },
         ],
@@ -457,9 +462,25 @@ export function ProfitabilityDashboard({
   summary: PlazaProfitabilitySummary;
   modules: ModuleProfitabilityMetrics[];
 }) {
+  const { notify } = useAdminToast();
+  const [isSyncingVacancies, startSyncTransition] = useTransition();
   const spaceOptions = modules.map((m) => ({ id: m.spaceId, name: m.spaceName }));
   const overallPaybackBar =
     summary.overallPaybackPercent !== null ? Math.min(100, Math.max(0, summary.overallPaybackPercent)) : 0;
+
+  const [, syncAction] = useActionState(async () => {
+    const result = await syncVacanciesAction();
+    if (result.message) {
+      notify(result.message, result.ok ? "success" : "error");
+    }
+    return result;
+  }, initialState);
+
+  function handleSyncVacancies() {
+    startSyncTransition(async () => {
+      await syncAction();
+    });
+  }
 
   const eduDialogTitleId = useId();
   const [activeEducation, setActiveEducation] = useState<{
@@ -485,7 +506,23 @@ export function ProfitabilityDashboard({
           </p>
         </div>
 
-        <div className="shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleSyncVacancies}
+            disabled={isSyncingVacancies}
+            className="btn-ghost min-h-11 px-3.5 py-2 text-xs font-semibold sm:text-sm"
+          >
+            <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+            <span>{isSyncingVacancies ? "Sincronizando…" : "Sincronizar vacancias"}</span>
+          </button>
           <CreateExpenseModal spaces={spaceOptions} />
         </div>
       </div>
@@ -587,6 +624,18 @@ export function ProfitabilityDashboard({
               style={{ width: `${overallPaybackBar}%` }}
             />
           </div>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-piedra">
+            <span>
+              {summary.overallOccupancyRate !== null
+                ? `Ocupación histórica global: ${summary.overallOccupancyRate.toFixed(1)}%`
+                : "Sin historial de ocupación global"}
+            </span>
+            <span>
+              {summary.totalRecordedVacancies === 1
+                ? "1 mes de vacancia registrado"
+                : `${summary.totalRecordedVacancies} meses de vacancia registrados`}
+            </span>
+          </div>
         </div>
       </section>
 
@@ -662,6 +711,14 @@ export function ProfitabilityDashboard({
                       defaultCategory="operating"
                       triggerLabel="Agregar gasto"
                       triggerClassName="btn-ghost min-h-11 px-3 py-2 text-xs font-semibold"
+                    />
+                    <VacancyManagerModal
+                      spaceId={mod.spaceId}
+                      spaceName={mod.spaceName}
+                      vacancies={mod.vacancies}
+                      occupancyRate={mod.occupancyRate}
+                      occupiedMonths={mod.occupiedMonths}
+                      trackedMonths={mod.trackedMonths}
                     />
                     <ModuleFinancingModal
                       spaceId={mod.spaceId}
@@ -796,11 +853,17 @@ export function ProfitabilityDashboard({
                         <span className="font-display font-bold tabular-nums text-azul">
                           {mod.occupancyRate !== null
                             ? `${mod.occupancyRate.toFixed(0)}% (${mod.occupiedMonths}/${mod.trackedMonths} meses)`
-                            : "Sin contratos"}
+                            : "Sin historial"}
                         </span>
                       </div>
                       <p className="mt-1.5 text-[11px] leading-snug text-piedra">
-                        Meses arrendados respecto al historial desde el primer contrato · Vacancia preventiva configurada:{" "}
+                        Vacancia histórica:{" "}
+                        <strong className="text-tinta">
+                          {mod.historicalVacancyRatePct !== null
+                            ? `${mod.historicalVacancyRatePct.toFixed(1)}% (${mod.recordedVacancyCount} reg.)`
+                            : "—"}
+                        </strong>{" "}
+                        · Preventiva configurada:{" "}
                         <strong className="text-tinta">{mod.vacancyRatePct.toFixed(1)}%</strong>.
                       </p>
                     </div>
@@ -816,6 +879,51 @@ export function ProfitabilityDashboard({
                       <span>Toca para ver explicación</span>
                     </span>
                   </button>
+                </div>
+
+                {/* Recorded Vacancies Strip */}
+                <div className="rounded-2xl border border-crema bg-arena/30 p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-tinta">
+                      Registro de vacancias ({mod.recordedVacancyCount})
+                    </span>
+                    {mod.historicalVacancyRatePct !== null && (
+                      <span className="text-[11px] text-piedra">
+                        Histórica {mod.historicalVacancyRatePct.toFixed(1)}% vs Preventiva{" "}
+                        {mod.vacancyRatePct.toFixed(1)}%
+                      </span>
+                    )}
+                  </div>
+
+                  {mod.vacancies.length === 0 ? (
+                    <p className="mt-1.5 text-[11px] text-piedra">
+                      Sin meses de vacancia registrados
+                    </p>
+                  ) : (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {mod.vacancies.slice(0, 8).map((v) => {
+                        const isAuto = v.source === "auto";
+                        return (
+                          <span
+                            key={v.id}
+                            title={v.note ?? undefined}
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                              isAuto
+                                ? "bg-maiz-claro text-[#734d08] ring-1 ring-maiz/35"
+                                : "bg-barro-claro text-barro ring-1 ring-barro/25"
+                            }`}
+                          >
+                            {shortMonth(v.period_month)} {v.period_year} · {isAuto ? "Auto" : "Manual"}
+                          </span>
+                        );
+                      })}
+                      {mod.vacancies.length > 8 && (
+                        <span className="inline-flex items-center rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-piedra ring-1 ring-crema">
+                          +{mod.vacancies.length - 8} más
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Construction Cost Helper Banner (when missing) */}

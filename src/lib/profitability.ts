@@ -1,4 +1,4 @@
-import { comparePeriods, periodOfDate, shiftPeriod, todayInHonduras } from "./format.ts";
+import { comparePeriods, periodKey, periodOfDate, shiftPeriod, todayInHonduras, type Period } from "./format.ts";
 import type {
   Lease,
   ModuleExpense,
@@ -7,8 +7,10 @@ import type {
   Payment,
   PlazaProfitabilitySummary,
   Space,
+  SpaceVacancy,
   YearlyCollectedRent,
 } from "./types.ts";
+import { sortVacanciesDesc } from "./vacancies.ts";
 
 /**
  * Standard fixed-rate loan monthly payment (PMT).
@@ -62,18 +64,42 @@ export function calculateAnnualOperatingExpenses(
 }
 
 /**
- * Computes lifetime occupancy rate from lease history (month-by-month from the earliest
- * lease start_date through the current month in Honduras).
+ * Computes lifetime occupancy rate from lease history and recorded `space_vacancies`
+ * (month-by-month from the earliest lease start_date through the current month in Honduras,
+ * plus any recorded vacancy months prior to the earliest lease or when no leases exist).
  */
 export function calculateOccupancyRate(
   leases: readonly Pick<Lease, "start_date" | "end_date" | "active">[],
-  referenceDateIso: string = todayInHonduras()
-): { occupancyRate: number | null; occupiedMonths: number; trackedMonths: number } {
-  if (leases.length === 0) {
-    return { occupancyRate: null, occupiedMonths: 0, trackedMonths: 0 };
+  referenceDateIso: string = todayInHonduras(),
+  vacancies: readonly Pick<SpaceVacancy, "period_year" | "period_month">[] = []
+): {
+  occupancyRate: number | null;
+  occupiedMonths: number;
+  vacantMonths: number;
+  trackedMonths: number;
+} {
+  const currentPer = periodOfDate(referenceDateIso.slice(0, 10));
+  const pastOrCurrentVacancies = new Map<string, Period>();
+  for (const vacancy of vacancies) {
+    const vPeriod: Period = { year: vacancy.period_year, month: vacancy.period_month };
+    if (comparePeriods(vPeriod, currentPer) <= 0) {
+      pastOrCurrentVacancies.set(periodKey(vPeriod), vPeriod);
+    }
   }
 
-  const currentPer = periodOfDate(referenceDateIso.slice(0, 10));
+  if (leases.length === 0) {
+    if (pastOrCurrentVacancies.size === 0) {
+      return { occupancyRate: null, occupiedMonths: 0, vacantMonths: 0, trackedMonths: 0 };
+    }
+    const vacantMonths = pastOrCurrentVacancies.size;
+    return {
+      occupancyRate: 0,
+      occupiedMonths: 0,
+      vacantMonths,
+      trackedMonths: vacantMonths,
+    };
+  }
+
   let earliest = periodOfDate(leases[0].start_date.slice(0, 10));
   for (const lease of leases) {
     const startPer = periodOfDate(lease.start_date.slice(0, 10));
@@ -83,30 +109,56 @@ export function calculateOccupancyRate(
   }
 
   if (comparePeriods(earliest, currentPer) > 0) {
-    return { occupancyRate: null, occupiedMonths: 0, trackedMonths: 0 };
+    if (pastOrCurrentVacancies.size === 0) {
+      return { occupancyRate: null, occupiedMonths: 0, vacantMonths: 0, trackedMonths: 0 };
+    }
+    const vacantMonths = pastOrCurrentVacancies.size;
+    return {
+      occupancyRate: 0,
+      occupiedMonths: 0,
+      vacantMonths,
+      trackedMonths: vacantMonths,
+    };
   }
 
   let trackedMonths = 0;
   let occupiedMonths = 0;
+  let vacantMonths = 0;
   let cursor = earliest;
 
   while (comparePeriods(cursor, currentPer) <= 0) {
     trackedMonths += 1;
-    const isOccupied = leases.some((lease) => {
-      const startPer = periodOfDate(lease.start_date.slice(0, 10));
-      const endPer = periodOfDate(lease.end_date.slice(0, 10));
-      if (comparePeriods(cursor, startPer) < 0) return false;
-      if (lease.active && comparePeriods(endPer, currentPer) < 0) {
-        return true;
+    const key = periodKey(cursor);
+    if (pastOrCurrentVacancies.has(key)) {
+      vacantMonths += 1;
+    } else {
+      const isOccupied = leases.some((lease) => {
+        const startPer = periodOfDate(lease.start_date.slice(0, 10));
+        const endPer = periodOfDate(lease.end_date.slice(0, 10));
+        if (comparePeriods(cursor, startPer) < 0) return false;
+        if (lease.active && comparePeriods(endPer, currentPer) < 0) {
+          return true;
+        }
+        return comparePeriods(cursor, endPer) <= 0;
+      });
+      if (isOccupied) {
+        occupiedMonths += 1;
+      } else {
+        vacantMonths += 1;
       }
-      return comparePeriods(cursor, endPer) <= 0;
-    });
-    if (isOccupied) occupiedMonths += 1;
+    }
     cursor = shiftPeriod(cursor, 1);
   }
 
+  for (const vPeriod of pastOrCurrentVacancies.values()) {
+    if (comparePeriods(vPeriod, earliest) < 0) {
+      trackedMonths += 1;
+      vacantMonths += 1;
+    }
+  }
+
   const occupancyRate = trackedMonths > 0 ? (occupiedMonths / trackedMonths) * 100 : null;
-  return { occupancyRate, occupiedMonths, trackedMonths };
+  return { occupancyRate, occupiedMonths, vacantMonths, trackedMonths };
 }
 
 export type ModuleProfitabilityInput = {
@@ -115,6 +167,7 @@ export type ModuleProfitabilityInput = {
   payments: readonly Pick<Payment, "lease_id" | "payment_type" | "amount" | "period_year" | "status">[];
   expenses: readonly ModuleExpense[];
   financing: ModuleFinancing | null;
+  vacancies?: readonly SpaceVacancy[];
   referenceDateIso?: string;
 };
 
@@ -224,7 +277,13 @@ export function calculateModuleProfitability(input: ModuleProfitabilityInput): M
     }
   }
 
-  const { occupancyRate, occupiedMonths, trackedMonths } = calculateOccupancyRate(leases, refDate);
+  const sortedVacancies = sortVacanciesDesc(input.vacancies ?? []);
+  const { occupancyRate, occupiedMonths, vacantMonths, trackedMonths } = calculateOccupancyRate(
+    leases,
+    refDate,
+    sortedVacancies
+  );
+  const historicalVacancyRatePct = trackedMonths > 0 ? (vacantMonths / trackedMonths) * 100 : null;
 
   let grm: number | null = null;
   let onePercentRulePct: number | null = null;
@@ -272,7 +331,11 @@ export function calculateModuleProfitability(input: ModuleProfitabilityInput): M
     paybackMonthsRemaining,
     occupancyRate,
     occupiedMonths,
+    vacantMonths,
     trackedMonths,
+    recordedVacancyCount: sortedVacancies.length,
+    historicalVacancyRatePct,
+    vacancies: sortedVacancies,
     financingMode,
     financing,
     monthlyDebtService,
@@ -306,6 +369,9 @@ export function calculatePlazaSummary(
   let totalAnnualOperatingExpenses = 0;
   let totalAnnualNoi = 0;
   let totalAnnualCashFlow = 0;
+  let totalRecordedVacancies = 0;
+  let totalOccupiedMonths = 0;
+  let totalTrackedMonths = 0;
 
   for (const m of modules) {
     totalInvested += m.totalSpent;
@@ -318,11 +384,16 @@ export function calculatePlazaSummary(
     totalAnnualOperatingExpenses += m.annualOperatingExpenses;
     totalAnnualNoi += m.noi;
     totalAnnualCashFlow += m.annualCashFlow;
+    totalRecordedVacancies += m.recordedVacancyCount;
+    totalOccupiedMonths += m.occupiedMonths;
+    totalTrackedMonths += m.trackedMonths;
   }
 
   const overallNetBalance = totalCollectedRent - totalInvested;
   const overallPaybackPercent = totalInvested > 0 ? (totalCollectedRent / totalInvested) * 100 : null;
   const blendedCapRatePct = totalConstructionCost > 0 ? (totalAnnualNoi / totalConstructionCost) * 100 : null;
+  const overallOccupancyRate =
+    totalTrackedMonths > 0 ? (totalOccupiedMonths / totalTrackedMonths) * 100 : null;
 
   let topPerformingModule: PlazaProfitabilitySummary["topPerformingModule"] = null;
   if (modules.length > 0) {
@@ -356,6 +427,8 @@ export function calculatePlazaSummary(
     annual_operating_expense: totalAnnualOperatingExpenses,
     totalAnnualNoi,
     totalAnnualCashFlow,
+    totalRecordedVacancies,
+    overallOccupancyRate,
     topPerformingModule,
   };
 }

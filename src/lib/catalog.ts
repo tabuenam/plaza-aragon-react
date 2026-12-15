@@ -90,11 +90,11 @@ export const FAQS = [
   },
   {
     q: "¿Qué servicios incluye cada local comercial?",
-    a: "Cada módulo de 70 m² cuenta con baño privado interno, instalaciones eléctricas independientes (medidor propio 110V/220V), acabados en porcelanato, vitrina panorámica frontal hacia la calle principal y aire acondicionado instalado.",
+    a: "Cada módulo de 70 m² cuenta con baño privado interno, instalaciones eléctricas independientes, acabados en porcelanato, vitrina panorámica frontal hacia la calle principal y preinstalación de aire acondicionado.",
   },
   {
     q: "¿Cómo funciona el apartado en preventa de nuevos módulos?",
-    a: "Al registrarte en la lista de espera prioritaria, recibes notificación preferencial cuando un local se libere o cuando aperturemos la siguiente fase comercial, permitiéndote reservar con condiciones preferenciales y coordinar adecuaciones según el giro de tu negocio.",
+    a: "Al registrarte en la lista de espera prioritaria, recibirás notificación preferencial cuando un local se libere o cuando aperturemos la siguiente fase comercial, permitiéndote reservar con condiciones preferenciales según el rubro de tu negocio.",
   },
   {
     q: "¿Cómo se realizan y registran los pagos mensuales de renta?",
@@ -102,11 +102,11 @@ export const FAQS = [
   },
   {
     q: "¿De cuánto es el depósito de garantía y cómo se devuelve?",
-    a: "El depósito de garantía equivale a un mes de renta (L. 8,000). Este valor se reintegra al finalizar el contrato una vez desocupado el local, verificando que se entregue en las mismas buenas condiciones en las que fue recibido.",
+    a: "El depósito de garantía equivale a un mes de renta que se paga al momento de la firma del contrato. Este valor se reintegra al finalizar el contrato una vez desocupado el local, verificando que se entregue en las mismas buenas condiciones en las que fue recibido.",
   },
   {
     q: "¿Hay costo de mantenimiento o cuota comunal adicional?",
-    a: "No cobramos cuotas comunales ocultas. La renta mensual es transparente desde L. 8,000/mes y cada local posee su propio medidor eléctrico independiente para que pague únicamente lo que consume.",
+    a: "El inquilino paga: cuota mensual de renta, electricidad (cada local tiene su propio medidor independiente, paga solo lo que consume) e impuestos de negocio y de local. No hay cuotas comunales ocultas.",
   },
   {
     q: "¿Cuántos espacios de estacionamiento incluye y hay parqueo para clientes?",
@@ -114,11 +114,7 @@ export const FAQS = [
   },
   {
     q: "¿Qué tipos de negocio o actividades no se permiten en la plaza?",
-    a: "Para garantizar un ambiente comercial seguro, limpio y de alta plusvalía, no se permiten bares nocturnos, talleres mecánicos pesados, almacenamiento de materiales peligrosos ni giros que generen ruido o contaminación.",
-  },
-  {
-    q: "¿Puedo instalar rótulo luminoso en la fachada y realizar adecuaciones internas?",
-    a: "Sí. Cada módulo dispone de espacio superior en fachada para instalar el rótulo comercial o luminoso de su marca, y se permiten adecuaciones internas livianas (divisiones de tabla yeso, mobiliario clínico o exhibidores) previa coordinación.",
+    a: "Para garantizar un ambiente comercial seguro, limpio y de plusvalía, no se permiten bares nocturnos, talleres mecánicos pesados, almacenamiento de materiales peligrosos ni negocios que generen ruido o contaminación.",
   },
 ];
 

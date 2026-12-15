@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { cleanupAutoVacancyForRentPayment, syncAutomaticVacancies } from "@/lib/data";
+import { formatPeriod } from "@/lib/format";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { FormState, SpaceStatus } from "@/lib/types";
 import {
@@ -12,6 +14,7 @@ import {
   validateLeaseInput,
   validateModuleFinancingInput,
   validateSpaceUpdateInput,
+  validateVacancyInput,
 } from "@/lib/validation";
 
 export async function createAdminPaymentAction(_prevState: FormState, formData: FormData): Promise<FormState> {
@@ -39,7 +42,7 @@ export async function createAdminPaymentAction(_prevState: FormState, formData: 
 
   const { data: lease } = await supabase
     .from("leases")
-    .select("id, tenant_id, active")
+    .select("id, space_id, tenant_id, active")
     .eq("id", leaseId)
     .eq("active", true)
     .maybeSingle();
@@ -124,9 +127,19 @@ export async function createAdminPaymentAction(_prevState: FormState, formData: 
     };
   }
 
+  if (paymentTypeRaw === "rent") {
+    await cleanupAutoVacancyForRentPayment({
+      spaceId: lease.space_id,
+      periodYear,
+      periodMonth,
+      client: supabase,
+    });
+  }
+
   revalidatePath("/admin");
   revalidatePath("/admin/pagos");
   revalidatePath("/admin/historial");
+  revalidatePath("/admin/rentabilidad");
   revalidatePath("/portal");
 
   return {
@@ -145,7 +158,13 @@ export async function verifyPaymentAction(formData: FormData): Promise<void> {
   if (!paymentId) return;
 
   const supabase = user.supabase;
-  await supabase
+  const { data: payment } = await supabase
+    .from("payments")
+    .select("payment_type, period_year, period_month, lease:leases(space_id)")
+    .eq("id", paymentId)
+    .maybeSingle();
+
+  const { error } = await supabase
     .from("payments")
     .update({
       status: "verified",
@@ -154,9 +173,23 @@ export async function verifyPaymentAction(formData: FormData): Promise<void> {
     })
     .eq("id", paymentId);
 
+  if (!error && payment && (payment.payment_type ?? "rent") === "rent") {
+    const leaseRel = payment.lease as { space_id?: string } | { space_id?: string }[] | null;
+    const spaceId = Array.isArray(leaseRel) ? leaseRel[0]?.space_id : leaseRel?.space_id;
+    if (spaceId) {
+      await cleanupAutoVacancyForRentPayment({
+        spaceId,
+        periodYear: payment.period_year,
+        periodMonth: payment.period_month,
+        client: supabase,
+      });
+    }
+  }
+
   revalidatePath("/admin");
   revalidatePath("/admin/pagos");
   revalidatePath("/admin/historial");
+  revalidatePath("/admin/rentabilidad");
   revalidatePath("/portal");
 }
 
@@ -1022,6 +1055,141 @@ export async function upsertModuleFinancingAction(_prevState: FormState, formDat
       financingMode === "financed"
         ? "Configuración financiera y operativa (préstamo) guardada correctamente."
         : "Configuración financiera y operativa (contado) guardada correctamente.",
+  };
+}
+
+export async function createVacancyAction(_prevState: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireAdmin();
+  const spaceId = String(formData.get("space_id") ?? "").trim();
+  const periodMonth = Number(formData.get("period_month"));
+  const periodYear = Number(formData.get("period_year"));
+  const rawNote = String(formData.get("note") ?? "").trim();
+
+  const validationError = validateVacancyInput({
+    spaceId,
+    periodMonth,
+    periodYear,
+    note: rawNote,
+    source: "manual",
+  });
+  if (validationError) return validationError;
+
+  const supabase = user.supabase;
+  const { data: space } = await supabase
+    .from("spaces")
+    .select("id")
+    .eq("id", spaceId)
+    .maybeSingle();
+
+  if (!space) {
+    return { ok: false, message: "El módulo seleccionado no fue encontrado." };
+  }
+
+  const { data: existing } = await supabase
+    .from("space_vacancies")
+    .select("id")
+    .eq("space_id", spaceId)
+    .eq("period_year", periodYear)
+    .eq("period_month", periodMonth)
+    .maybeSingle();
+
+  if (existing) {
+    return {
+      ok: false,
+      message: `Ya existe una vacancia registrada para este módulo en ${formatPeriod({
+        month: periodMonth,
+        year: periodYear,
+      })}.`,
+    };
+  }
+
+  const { error } = await supabase.from("space_vacancies").insert({
+    space_id: spaceId,
+    period_month: periodMonth,
+    period_year: periodYear,
+    source: "manual",
+    note: rawNote || null,
+  });
+
+  if (error) {
+    if (error.code === "23505") {
+      return {
+        ok: false,
+        message: `Ya existe una vacancia registrada para este módulo en ${formatPeriod({
+          month: periodMonth,
+          year: periodYear,
+        })}.`,
+      };
+    }
+    return { ok: false, message: "Error al registrar la vacancia. Intente de nuevo." };
+  }
+
+  revalidatePath("/admin/rentabilidad");
+  revalidatePath("/admin/historial");
+  revalidatePath("/admin");
+
+  return { ok: true, message: "Mes de vacancia registrado correctamente." };
+}
+
+export async function deleteVacancyAction(_prevState: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireAdmin();
+  const vacancyId = String(formData.get("vacancy_id") ?? "").trim();
+
+  if (!vacancyId) {
+    return { ok: false, message: "Identificador de vacancia no válido." };
+  }
+
+  const supabase = user.supabase;
+  const { error } = await supabase.from("space_vacancies").delete().eq("id", vacancyId);
+
+  if (error) {
+    return { ok: false, message: "Error al eliminar el registro de vacancia." };
+  }
+
+  revalidatePath("/admin/rentabilidad");
+  revalidatePath("/admin/historial");
+  revalidatePath("/admin");
+
+  return { ok: true, message: "Registro de vacancia eliminado correctamente." };
+}
+
+export async function syncVacanciesAction(): Promise<FormState> {
+  const user = await requireAdmin();
+  const result = await syncAutomaticVacancies({ client: user.supabase });
+
+  if (!result.ok) {
+    return {
+      ok: false,
+      message: "No se pudo sincronizar el registro automático de vacancias.",
+    };
+  }
+
+  revalidatePath("/admin/rentabilidad");
+  revalidatePath("/admin/historial");
+  revalidatePath("/admin");
+
+  if (!result.targetPeriod) {
+    return {
+      ok: true,
+      message:
+        "La evaluación automática se activa a partir del día 15 de cada mes respecto al mes anterior.",
+    };
+  }
+
+  const periodLabel = formatPeriod(result.targetPeriod);
+  if (result.insertedCount === 0) {
+    return {
+      ok: true,
+      message: `Sincronización al día: no se encontraron nuevas vacancias para ${periodLabel}.`,
+    };
+  }
+
+  return {
+    ok: true,
+    message:
+      result.insertedCount === 1
+        ? `Se registró 1 vacancia automática para ${periodLabel}.`
+        : `Se registraron ${result.insertedCount} vacancias automáticas para ${periodLabel}.`,
   };
 }
 

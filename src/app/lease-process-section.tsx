@@ -106,22 +106,22 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
   return (
     <section
       id="proceso"
-      className="defer-section scroll-mt-16 border-y border-crema bg-gradient-to-b from-white via-arena/35 to-white py-12 sm:py-16"
+      className="defer-section scroll-mt-20 py-12 sm:py-16"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" style={progressStyle}>
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8" style={progressStyle}>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <span className="eyebrow">Trámite Ágil y Transparente</span>
-            <h2 className="section-fluid-title mt-2 font-display font-bold text-azul">
+            <h2 className="section-fluid-title mt-2 font-display font-bold text-primary">
               Proceso de arrendamiento en 4 pasos
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-piedra sm:text-base">
+            <p className="mt-2 text-sm leading-relaxed text-on-surface-variant sm:text-base">
               Sin burocracia innecesaria: desde el primer contacto hasta la entrega de llaves y activación de tu Portal de Inquilinos.
             </p>
           </div>
 
           {/* Interactive Step Switcher & Journey Progress Control */}
-          <div className="flex flex-col gap-2 self-start rounded-2xl border border-crema bg-arena/80 p-2.5 shadow-2xs sm:flex-row sm:items-center sm:gap-3 lg:self-auto">
+          <div className="flex flex-col gap-2 self-start rounded-2xl bg-surface-pure p-2.5 shadow-[0_4px_16px_-2px_rgba(11,25,44,0.06)] ring-1 ring-on-surface/8 sm:flex-row sm:items-center sm:gap-3 lg:self-auto">
             <div
               role="group"
               aria-label="Seleccionar paso del proceso de arrendamiento"
@@ -137,12 +137,12 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                     onClick={() => selectStep(idx)}
                     aria-current={isCurrent ? "step" : undefined}
                     aria-label={`${item.step}: ${item.title}`}
-                    className={`inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-xl px-2.5 py-1.5 font-mono text-xs font-extrabold transition duration-200 motion-reduce:transition-none ${
+                    className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg px-2.5 py-1.5 font-mono text-xs font-extrabold transition duration-200 motion-reduce:transition-none ${
                       isCurrent
-                        ? "bg-azul text-white shadow-xs ring-2 ring-turquesa/40"
+                        ? "bg-primary text-white shadow-xs ring-2 ring-primary-container/30"
                         : isReached
-                          ? "bg-white text-azul ring-1 ring-azul/25 hover:bg-turquesa-claro/50"
-                          : "bg-white/70 text-piedra ring-1 ring-crema hover:bg-white hover:text-tinta"
+                          ? "bg-surface-container text-primary hover:bg-surface-container-high"
+                          : "bg-surface-slate text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
                     }`}
                   >
                     0{idx + 1}
@@ -151,10 +151,10 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
               })}
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-t border-crema/80 pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
-              <span className="text-xs font-bold text-tinta">
-                <span className="font-mono text-azul">0{activeStep + 1}/0{totalSteps}</span>{" "}
-                <span className="text-piedra">• {steps[activeStep]?.title}</span>
+            <div className="flex items-center justify-between gap-2 border-t border-outline-variant/40 pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
+              <span className="text-xs font-bold text-on-surface">
+                <span className="font-mono text-primary">0{activeStep + 1}/0{totalSteps}</span>{" "}
+                <span className="text-on-surface-variant">• {steps[activeStep]?.title}</span>
               </span>
               <div className="flex items-center gap-1">
                 <button
@@ -162,7 +162,7 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                   onClick={() => selectStep(Math.max(0, activeStep - 1))}
                   disabled={activeStep === 0}
                   aria-label="Paso anterior"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-crema bg-white text-tinta transition hover:border-azul/40 hover:text-azul disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-surface-slate text-on-surface transition hover:bg-surface-container hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M15 19l-7-7 7-7" />
@@ -173,7 +173,7 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                   onClick={() => selectStep(Math.min(totalSteps - 1, activeStep + 1))}
                   disabled={activeStep === totalSteps - 1}
                   aria-label="Siguiente paso"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-crema bg-white text-tinta transition hover:border-azul/40 hover:text-azul disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-surface-slate text-on-surface transition hover:bg-surface-container hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 5l7 7-7 7" />
@@ -186,9 +186,9 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
 
         {/* Desktop Continuous Progress Rail */}
         <div className="mt-8 hidden md:block" aria-hidden="true">
-          <div className="relative h-2 w-full overflow-hidden rounded-full bg-crema/70">
+          <div className="relative h-2 w-full overflow-hidden rounded-full bg-surface-container-high">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-azul via-turquesa to-selva transition-[width] duration-300 ease-out motion-reduce:transition-none"
+              className="h-full rounded-full bg-gradient-to-r from-primary via-primary-container to-terracotta-vivid transition-[width] duration-300 ease-out motion-reduce:transition-none"
               style={{ width: "var(--step-progress)" }}
             />
           </div>
@@ -203,18 +203,17 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
             const isActive = index === activeStep;
             const isCompleted = index < activeStep;
             const isReached = index <= activeStep;
+            const isFinalStep = index === totalSteps - 1;
 
             return (
               <li
                 key={item.step}
                 onMouseEnter={() => setActiveStep(index)}
                 onFocusCapture={() => setActiveStep(index)}
-                className={`group relative flex flex-col justify-between rounded-2xl border p-5 transition-all duration-200 motion-reduce:transition-none ${
+                className={`group relative flex flex-col justify-between rounded-2xl bg-surface-pure p-5 transition-all duration-200 motion-reduce:transition-none ${
                   isActive
-                    ? "border-azul/45 bg-white shadow-md ring-2 ring-azul/15 md:-translate-y-0.5 motion-reduce:transform-none"
-                    : isCompleted
-                      ? "border-turquesa/35 bg-arena/40 shadow-2xs hover:border-azul/35 hover:bg-white"
-                      : "border-crema bg-arena/55 hover:border-azul/30 hover:bg-white hover:shadow-xs"
+                    ? "shadow-[0_12px_32px_-4px_rgba(11,25,44,0.1)] ring-2 ring-primary/25 md:-translate-y-0.5 motion-reduce:transform-none"
+                    : "shadow-[0_4px_16px_-2px_rgba(11,25,44,0.06)] ring-1 ring-on-surface/8 hover:shadow-md"
                 }`}
               >
                 {/* Top Accent Progress Strip inside Card */}
@@ -222,10 +221,10 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                   aria-hidden="true"
                   className={`absolute inset-x-4 top-0 h-1 rounded-b-full transition-colors duration-200 motion-reduce:transition-none ${
                     isActive
-                      ? "bg-gradient-to-r from-azul via-turquesa to-selva"
+                      ? "bg-gradient-to-r from-primary via-primary-container to-terracotta-vivid"
                       : isCompleted
-                        ? "bg-turquesa/60"
-                        : "bg-transparent group-hover:bg-crema"
+                        ? "bg-primary-container/50"
+                        : "bg-transparent group-hover:bg-surface-container-high"
                   }`}
                 />
 
@@ -235,10 +234,10 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                     aria-hidden="true"
                     className={`pointer-events-none absolute -right-3.5 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border shadow-2xs transition-colors duration-200 motion-reduce:transition-none md:flex ${
                       isCompleted
-                        ? "border-turquesa bg-turquesa text-white"
+                        ? "border-primary-container bg-primary-container text-white"
                         : isActive
-                          ? "border-azul bg-azul text-white"
-                          : "border-crema bg-white text-piedra"
+                          ? "border-primary bg-primary text-white"
+                          : "border-outline-variant/60 bg-surface-pure text-on-surface-variant"
                     }`}
                   >
                     <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -252,7 +251,7 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                   <div
                     aria-hidden="true"
                     className={`pointer-events-none absolute -bottom-4 left-8 z-10 h-4 w-0.5 transition-colors duration-200 motion-reduce:transition-none md:hidden ${
-                      isCompleted ? "bg-turquesa" : "bg-crema"
+                      isCompleted ? "bg-primary-container" : "bg-outline-variant/50"
                     }`}
                   />
                 )}
@@ -266,71 +265,73 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                     onClick={() => selectStep(index)}
                     onKeyDown={(e) => handleStepKeyDown(e, index)}
                     aria-current={isActive ? "step" : undefined}
-                    className="w-full cursor-pointer rounded-xl text-left focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-turquesa"
+                    className="w-full cursor-pointer rounded-xl text-left focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary-container"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <span
-                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 motion-reduce:transition-none ${
-                            isActive
-                              ? "bg-azul text-white shadow-xs"
-                              : isCompleted
-                                ? "bg-turquesa-claro text-azul"
-                                : "bg-white text-azul ring-1 ring-crema group-hover:bg-turquesa-claro/60"
+                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-sans text-xs font-extrabold transition-colors duration-200 motion-reduce:transition-none ${
+                            isFinalStep
+                              ? "bg-terracotta-vivid text-white shadow-xs"
+                              : isActive
+                                ? "bg-primary text-white shadow-xs"
+                                : isCompleted
+                                  ? "bg-primary-container text-white"
+                                  : "bg-primary text-white"
+                          }`}
+                        >
+                          0{index + 1}
+                        </span>
+                        <span
+                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 motion-reduce:transition-none ${
+                            isFinalStep
+                              ? "bg-secondary-fixed/60 text-secondary"
+                              : isActive
+                                ? "bg-primary-fixed/60 text-primary"
+                                : "bg-surface-slate text-primary"
                           }`}
                         >
                           <StepIcon index={index} isActive={isActive} />
-                        </span>
-                        <span
-                          className={`inline-flex items-center rounded-xl px-3 py-1 font-display text-xs font-bold transition-colors duration-200 motion-reduce:transition-none ${
-                            isActive
-                              ? "bg-azul text-white"
-                              : isCompleted
-                                ? "bg-azul/90 text-white"
-                                : "bg-azul text-white"
-                          }`}
-                        >
-                          {item.step}
                         </span>
                       </div>
 
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-xs font-bold transition-colors duration-200 motion-reduce:transition-none ${
                           isActive
-                            ? "bg-turquesa-claro/70 text-azul"
-                            : "text-piedra"
+                            ? "bg-surface-container text-primary"
+                            : "text-on-surface-variant"
                         }`}
                         aria-hidden="true"
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
                             isActive
-                              ? "bg-turquesa"
+                              ? "bg-terracotta-vivid"
                               : isCompleted
-                                ? "bg-selva"
-                                : "bg-crema"
+                                ? "bg-badge-occupied-text"
+                                : "bg-outline-variant"
                           }`}
                         />
-                        0{index + 1}/0{totalSteps}
+                        {item.step}
                       </span>
                     </div>
 
-                    <h3 className="mt-4 font-display text-lg font-bold text-tinta transition-colors group-hover:text-azul">
+                    <h3 className="mt-4 font-display text-lg font-bold text-primary transition-colors group-hover:text-primary-container">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-piedra">
+                    <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">
                       {item.description}
                     </p>
                   </button>
                 </div>
 
-                <div className="mt-5 border-t border-crema/80 pt-3.5">
+                <div className="mt-5 border-t border-outline-variant/35 pt-3.5">
                   {index === 0 ? (
                     <a
                       href={whatsappWaitlistUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-xl bg-whatsapp/15 px-3.5 py-2 text-xs font-extrabold text-whatsapp-oscuro ring-1 ring-whatsapp/40 transition duration-150 hover:bg-whatsapp hover:shadow-xs active:scale-[0.99] motion-reduce:transition-none"
+                      className="inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-badge-occupied-bg px-3.5 py-2 text-xs font-bold text-whatsapp-dark transition duration-150 hover:bg-whatsapp-green hover:text-navy-deep active:scale-[0.99] motion-reduce:transition-none"
                     >
                       <span className="inline-flex items-center gap-2">
                         <WhatsAppGlyph variant="green" className="h-4 w-4 shrink-0" size={16} />
@@ -346,14 +347,14 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                             className={`h-1.5 flex-1 rounded-full transition-colors duration-200 motion-reduce:transition-none ${
                               dotIdx <= index
                                 ? isReached
-                                  ? "bg-turquesa"
-                                  : "bg-azul/35"
-                                : "bg-crema/90"
+                                  ? "bg-terracotta-vivid"
+                                  : "bg-primary/35"
+                                : "bg-surface-container-high"
                             }`}
                           />
                         ))}
                       </div>
-                      <span className="font-mono text-[11px] font-bold text-piedra">
+                      <span className="font-mono text-[11px] font-bold text-on-surface-variant">
                         {index === totalSteps - 1 ? "4/4" : `${index + 1}/4`}
                       </span>
                     </div>

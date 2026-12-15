@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireTenant } from "@/lib/auth";
-import { getTenantLeaseWithSpace } from "@/lib/data";
+import { cleanupAutoVacancyForRentPayment, getTenantLeaseWithSpace } from "@/lib/data";
 import type { FormState } from "@/lib/types";
 import { sanitizeStorageFileName, validatePaymentInput } from "@/lib/validation";
 
@@ -96,10 +96,19 @@ export async function submitPaymentAction(_prevState: FormState, formData: FormD
     };
   }
 
+  if (paymentTypeRaw === "rent") {
+    await cleanupAutoVacancyForRentPayment({
+      spaceId: lease.space_id,
+      periodYear,
+      periodMonth,
+    });
+  }
+
   revalidatePath("/portal");
   revalidatePath("/admin");
   revalidatePath("/admin/pagos");
   revalidatePath("/admin/historial");
+  revalidatePath("/admin/rentabilidad");
   return {
     ok: true,
     message:

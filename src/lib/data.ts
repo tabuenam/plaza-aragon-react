@@ -3,6 +3,8 @@ import { createSupabasePublicClient } from "@/lib/supabase/static";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/auth";
 import { calculateModuleProfitability, calculatePlazaSummary } from "@/lib/profitability";
+import { todayInHonduras, type Period } from "@/lib/format";
+import { evaluateAutomaticVacancies, getAutomaticVacancyTargetPeriod } from "@/lib/vacancies";
 import type {
   AdminLease,
   AdminTenant,
@@ -15,6 +17,7 @@ import type {
   PaymentType,
   PlazaProfitabilitySummary,
   Space,
+  SpaceVacancy,
   Tenant,
 } from "@/lib/types";
 
@@ -338,6 +341,147 @@ export async function getModuleExpenses(spaceId?: string): Promise<ModuleExpense
   return expenses;
 }
 
+type SupabaseClientLike = Pick<ReturnType<typeof createSupabaseAdminClient>, "from">;
+
+export async function getSpaceVacancies(spaceId?: string): Promise<SpaceVacancy[]> {
+  await requireAdmin();
+  const supabase = await createSupabaseServerClient();
+  let query = supabase
+    .from("space_vacancies")
+    .select("*")
+    .order("period_year", { ascending: false })
+    .order("period_month", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (spaceId) {
+    query = query.eq("space_id", spaceId);
+  }
+
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return data as SpaceVacancy[];
+}
+
+export type SyncAutomaticVacanciesResult = {
+  ok: boolean;
+  insertedCount: number;
+  targetPeriod: Period | null;
+  skippedReason?: string;
+  error?: string;
+};
+
+export async function syncAutomaticVacancies(options?: {
+  client?: SupabaseClientLike;
+  referenceDateIso?: string;
+}): Promise<SyncAutomaticVacanciesResult> {
+  const refDate = options?.referenceDateIso ?? todayInHonduras();
+  const targetPeriod = getAutomaticVacancyTargetPeriod(refDate);
+
+  if (!targetPeriod) {
+    return {
+      ok: true,
+      insertedCount: 0,
+      targetPeriod: null,
+      skippedReason: "before_cutoff_day",
+    };
+  }
+
+  const client = options?.client ?? createSupabaseAdminClient();
+
+  const [
+    { data: spacesData, error: spacesError },
+    { data: leasesData, error: leasesError },
+    { data: paymentsData, error: paymentsError },
+    { data: existingData, error: existingError },
+  ] = await Promise.all([
+    client.from("spaces").select("id, status"),
+    client.from("leases").select("id, space_id"),
+    client
+      .from("payments")
+      .select("lease_id, payment_type, period_year, period_month, status")
+      .eq("period_year", targetPeriod.year)
+      .eq("period_month", targetPeriod.month)
+      .eq("payment_type", "rent")
+      .neq("status", "rejected"),
+    client
+      .from("space_vacancies")
+      .select("space_id, period_year, period_month")
+      .eq("period_year", targetPeriod.year)
+      .eq("period_month", targetPeriod.month),
+  ]);
+
+  const queryError = spacesError ?? leasesError ?? paymentsError ?? existingError;
+  if (queryError) {
+    return {
+      ok: false,
+      insertedCount: 0,
+      targetPeriod,
+      error: queryError.message,
+    };
+  }
+
+  const evaluation = evaluateAutomaticVacancies({
+    spaces: (spacesData ?? []) as Pick<Space, "id" | "status">[],
+    leases: (leasesData ?? []) as Pick<Lease, "id" | "space_id">[],
+    payments: (paymentsData ?? []) as Pick<
+      Payment,
+      "lease_id" | "payment_type" | "period_year" | "period_month" | "status"
+    >[],
+    existingVacancies: (existingData ?? []) as Pick<
+      SpaceVacancy,
+      "space_id" | "period_year" | "period_month"
+    >[],
+    referenceDateIso: refDate,
+  });
+
+  if (evaluation.candidates.length === 0) {
+    return {
+      ok: true,
+      insertedCount: 0,
+      targetPeriod,
+    };
+  }
+
+  const { data: inserted, error: insertError } = await client
+    .from("space_vacancies")
+    .upsert(evaluation.candidates, {
+      onConflict: "space_id,period_year,period_month",
+      ignoreDuplicates: true,
+    })
+    .select("id");
+
+  if (insertError) {
+    return {
+      ok: false,
+      insertedCount: 0,
+      targetPeriod,
+      error: insertError.message,
+    };
+  }
+
+  return {
+    ok: true,
+    insertedCount: inserted?.length ?? 0,
+    targetPeriod,
+  };
+}
+
+export async function cleanupAutoVacancyForRentPayment(params: {
+  spaceId: string;
+  periodYear: number;
+  periodMonth: number;
+  client?: SupabaseClientLike;
+}): Promise<void> {
+  const client = params.client ?? createSupabaseAdminClient();
+  await client
+    .from("space_vacancies")
+    .delete()
+    .eq("space_id", params.spaceId)
+    .eq("period_year", params.periodYear)
+    .eq("period_month", params.periodMonth)
+    .eq("source", "auto");
+}
+
 export async function getModuleProfitabilityOverview(): Promise<{
   summary: PlazaProfitabilitySummary;
   modules: ModuleProfitabilityMetrics[];
@@ -345,12 +489,15 @@ export async function getModuleProfitabilityOverview(): Promise<{
   await requireAdmin();
   const supabase = await createSupabaseServerClient();
 
+  await syncAutomaticVacancies({ client: supabase }).catch(() => null);
+
   const [
     { data: spacesData },
     { data: leasesData },
     { data: paymentsData },
     expenses,
     { data: financingData },
+    vacancies,
   ] = await Promise.all([
     supabase.from("spaces").select("*").order("sort_order", { ascending: true }),
     supabase.from("leases").select("id, space_id, start_date, end_date, monthly_rent, active"),
@@ -361,6 +508,7 @@ export async function getModuleProfitabilityOverview(): Promise<{
       .eq("payment_type", "rent"),
     getModuleExpenses(),
     supabase.from("module_financing").select("*"),
+    getSpaceVacancies(),
   ]);
 
   const spaces = (spacesData ?? []) as Space[];
@@ -402,6 +550,13 @@ export async function getModuleProfitabilityOverview(): Promise<{
     leasesBySpace.set(lease.space_id, list);
   }
 
+  const vacanciesBySpace = new Map<string, SpaceVacancy[]>();
+  for (const vacancy of vacancies) {
+    const list = vacanciesBySpace.get(vacancy.space_id) ?? [];
+    list.push(vacancy);
+    vacanciesBySpace.set(vacancy.space_id, list);
+  }
+
   const modules = spaces.map((space) =>
     calculateModuleProfitability({
       space,
@@ -409,6 +564,7 @@ export async function getModuleProfitabilityOverview(): Promise<{
       payments,
       expenses: expensesBySpace.get(space.id) ?? [],
       financing: financingBySpace.get(space.id) ?? null,
+      vacancies: vacanciesBySpace.get(space.id) ?? [],
     })
   );
 

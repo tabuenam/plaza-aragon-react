@@ -6,6 +6,7 @@
 }
 
 @theme {
+  /* Olanchito Palette (for /admin, /portal, /ingresar) */
   --color-azul: #0b3d66;
   --color-azul-oscuro: #06233b;
   --color-turquesa: #1693ad;
@@ -22,6 +23,50 @@
   --color-piedra: #52606d;
   --color-whatsapp: #25d366;
   --color-whatsapp-oscuro: #111b21;
+
+  /* Stitch Design System — Surfaces */
+  --color-surface: #f8f9ff;
+  --color-surface-pure: #ffffff;
+  --color-surface-slate: #f1f5f9;
+  --color-surface-cream: #fbf9f4;
+  --color-surface-container-low: #eff3ff;
+  --color-surface-container: #e6eeff;
+  --color-surface-container-high: #dfe9fc;
+  --color-surface-container-highest: #d9e3f6;
+  --color-surface-dim: #d0daee;
+
+  /* Stitch Design System — Brand & Accents */
+  --color-navy-deep: #0b192c;
+  --color-primary: #003359;
+  --color-primary-container: #0d4a7a;
+  --color-primary-hover: #0f558c;
+  --color-primary-fixed: #d1e4ff;
+  --color-primary-fixed-dim: #9dcaff;
+  --color-tertiary: #0f3256;
+  --color-tertiary-container: #2a496e;
+  --color-secondary: #a13f1c;
+  --color-accent: #f59e0b;
+  --color-terracotta: #b54e2a;
+  --color-terracotta-vivid: #d35400;
+  --color-secondary-fixed: #ffdbd0;
+  --color-secondary-fixed-dim: #ffb59d;
+
+  /* Stitch Design System — Text & Borders */
+  --color-on-surface: #121c2a;
+  --color-on-surface-variant: #42474f;
+  --color-outline: #727780;
+  --color-outline-variant: #c2c7d0;
+
+  /* Stitch Design System — Functional */
+  --color-whatsapp-green: #25d366;
+  --color-whatsapp-dark: #128c7e;
+  --color-badge-occupied-bg: #e6f4ea;
+  --color-badge-occupied-text: #137333;
+  --color-badge-waitlist-bg: #fef7e0;
+  --color-badge-waitlist-text: #b06000;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
 }
 
 @utility lenca-band {
@@ -44,15 +89,15 @@
 }
 
 @utility hero-fluid-title {
-  font-size: clamp(2.15rem, 1.35rem + 3.2vw, 3.85rem);
-  line-height: 1.07;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.875rem, 1.35rem + 2vw, 2.75rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 
 @utility section-fluid-title {
-  font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.35rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 @utility no-scrollbar {
@@ -115,20 +160,23 @@
     user-select: none;
   }
 
-  .year-accordion details::details-content {
+  .year-accordion details::details-content,
+  .faq-accordion details::details-content {
     interpolate-size: allow-keywords;
     overflow: clip;
     contain: layout;
   }
 
-  .year-accordion details:not([open])::details-content {
+  .year-accordion details:not([open])::details-content,
+  .faq-accordion details:not([open])::details-content {
     block-size: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .year-accordion details::details-content {
+    .year-accordion details::details-content,
+    .faq-accordion details::details-content {
       transition: block-size, content-visibility, display;
-      transition-duration: 0.25s;
+      transition-duration: 0.28s;
       transition-timing-function: ease-in-out;
       transition-behavior: allow-discrete;
     }
@@ -170,6 +218,50 @@
 
   .eyebrow {
     @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-barro;
+  }
+
+  /* Scoped Stitch Design System Overrides for / only */
+  .stitch-landing {
+    --font-display: var(--font-domine), ui-serif, Georgia, serif;
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+  }
+
+  .stitch-landing :focus-visible {
+    outline: 3px solid var(--color-primary-container);
+    outline-offset: 2px;
+  }
+
+  .stitch-landing .field {
+    @apply rounded-lg border-[1.5px] border-[#cbd5e1] bg-surface-pure text-on-surface placeholder:text-on-surface-variant/60 hover:border-outline/60 focus:border-primary-container focus:ring-primary-container/15;
+  }
+
+  .stitch-landing .label {
+    @apply text-on-surface;
+  }
+
+  .stitch-landing .btn-primary {
+    @apply bg-primary text-white hover:bg-primary-hover;
+  }
+
+  .stitch-landing .btn-accent {
+    @apply bg-terracotta-vivid text-white hover:bg-secondary;
+  }
+
+  .stitch-landing .btn-whatsapp {
+    @apply bg-whatsapp-green text-navy-deep hover:bg-[#1fe05f];
+  }
+
+  .stitch-landing .btn-ghost {
+    @apply border-outline-variant/70 bg-surface-pure text-on-surface hover:border-primary/40 hover:bg-surface-slate;
+  }
+
+  .stitch-landing .card {
+    @apply rounded-2xl bg-surface-pure p-5 shadow-[0_4px_16px_-2px_rgba(11,25,44,0.06),0_1px_3px_rgba(11,25,44,0.04)] ring-1 ring-on-surface/8 sm:p-6;
+  }
+
+  .stitch-landing .eyebrow {
+    @apply text-[11px] font-extrabold tracking-[0.08em] text-terracotta-vivid;
   }
 
   .flip-card-inner {
