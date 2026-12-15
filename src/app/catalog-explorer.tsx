@@ -12,6 +12,7 @@ import {
   getSpaceCatalogTags,
   getSpaceDisplayMeta,
   getSpaceHighlights,
+  getWhatsAppLink,
   hasSpaceBusinessShowcase,
   type FilterOption,
 } from "@/lib/catalog";
@@ -110,6 +111,7 @@ export function PlazaInteractiveSection({
   const [quickSector, setQuickSector] = useState("");
 
   const [activeSlide, setActiveSlide] = useState(0);
+  const [statusFilter, setStatusFilter] = useState<FilterOption>("all");
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [settledAnnouncement, setSettledAnnouncement] = useState("");
   const [copiedState, setCopiedState] = useState<Record<string, "copied" | "failed" | undefined>>({});
@@ -154,23 +156,32 @@ export function PlazaInteractiveSection({
   const notesInputId = useId();
   const errorId = useId();
 
-  const targetPhone = cleanPhoneDigits(whatsapp);
+  const targetPhone = whatsapp ? cleanPhoneDigits(whatsapp) : "";
+  const buildWhatsappUrl = useCallback(
+    (message: string) =>
+      targetPhone
+        ? `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`
+        : getWhatsAppLink(message),
+    [targetPhone]
+  );
 
   const primarySpaces = spaces;
+  const visibleSpaces = filterSpaces(primarySpaces, statusFilter);
   const stats = computeCatalogStats(primarySpaces);
   const freeCount = stats.openCount;
   const totalOperating = stats.occupiedCount;
   const totalModules = primarySpaces.length;
-  const totalSlides = primarySpaces.length + 1;
+  const minRentLabel = stats.minPrice > 0 ? formatMoney(stats.minPrice) : "L 8,000";
+  const totalSlides = (visibleSpaces.length === 0 ? 1 : visibleSpaces.length) + 1;
   const hideDesktopControls = totalSlides <= 3 && !isOverflowing;
   const statusSummaryText =
     freeCount > 0
       ? `${freeCount} ${freeCount === 1 ? "local disponible" : "locales disponibles"} • ${totalOperating}/${totalModules} operando`
       : `${totalOperating}/${totalModules} locales operando • Lista de espera activa`;
 
-  const heroWhatsappHref = `https://wa.me/${targetPhone}?text=${encodeURIComponent(
+  const heroWhatsappHref = buildWhatsappUrl(
     "Hola, quiero información sobre la lista de espera en Plaza Aragón"
-  )}`;
+  );
 
   const scrollToSlide = useCallback((targetIdx: number, options?: { announce?: boolean }) => {
     const track = trackRef.current;
@@ -389,9 +400,15 @@ export function PlazaInteractiveSection({
       const hash = window.location.hash;
       if (!hash.startsWith("#local-card-")) return;
       const targetId = hash.slice("#local-card-".length);
-      const idx = primarySpaces.findIndex((s) => s.id === targetId);
-      if (idx === -1) return;
-      scrollToSlide(idx, { announce: false });
+      const allIdx = primarySpaces.findIndex((s) => s.id === targetId);
+      if (allIdx === -1) return;
+      const visibleIdx = visibleSpaces.findIndex((s) => s.id === targetId);
+      if (visibleIdx === -1) {
+        setStatusFilter("all");
+        requestAnimationFrame(() => scrollToSlide(allIdx, { announce: false }));
+      } else {
+        scrollToSlide(visibleIdx, { announce: false });
+      }
       setHighlightedSpaceId(targetId);
       if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
       highlightTimerRef.current = setTimeout(() => {
@@ -405,7 +422,18 @@ export function PlazaInteractiveSection({
       cancelAnimationFrame(rafId);
       window.removeEventListener("hashchange", syncFromHash);
     };
-  }, [primarySpaces, scrollToSlide]);
+  }, [primarySpaces, visibleSpaces, scrollToSlide]);
+
+  function handleFilterChange(nextFilter: FilterOption) {
+    setStatusFilter(nextFilter);
+    setOpenShareSpaceId(null);
+    setActiveSlide(0);
+    pendingTargetRef.current = null;
+    lastSettledRef.current = 0;
+    requestAnimationFrame(() => {
+      trackRef.current?.scrollTo({ left: 0, behavior: "auto" });
+    });
+  }
 
   useEffect(() => {
     if (!openShareSpaceId) return;
@@ -593,7 +621,7 @@ export function PlazaInteractiveSection({
       messageLines.push(`• *Comentarios:* ${notes.trim()}`);
     }
 
-    const whatsappUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(messageLines.join("\n"))}`;
+    const whatsappUrl = buildWhatsappUrl(messageLines.join("\n"));
     setSubmittedUrl(whatsappUrl);
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   }
@@ -604,7 +632,7 @@ export function PlazaInteractiveSection({
     const trimmedSector = quickSector.trim();
     if (!trimmedName || !trimmedSector) return;
     const text = `Hola, me interesa unirme a la lista de espera de Plaza Aragón. Mi nombre es ${trimmedName} y mi rubro comercial es ${trimmedSector}.`;
-    const url = `https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`;
+    const url = buildWhatsappUrl(text);
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
@@ -702,13 +730,13 @@ export function PlazaInteractiveSection({
                   <span className="font-display text-lg font-bold">L</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <dt className="sr-only">Precio mensual</dt>
+                  <dt className="sr-only">Cuota mensual</dt>
                   <dd className="flex flex-wrap items-baseline gap-x-1 font-display text-lg font-bold tabular-nums leading-tight text-white">
-                    <span>L. 8,000</span>
+                    <span>{minRentLabel}</span>
                     <span className="font-sans text-xs font-medium text-white/70">/ mes</span>
                   </dd>
                   <p className="mt-0.5 text-xs leading-snug text-white/75">
-                    Sin cuotas ocultas
+                    Cuota mensual · Sin cuotas ocultas
                   </p>
                 </div>
               </div>
@@ -849,7 +877,7 @@ export function PlazaInteractiveSection({
       </div>
 
       <section id="locales" className="scroll-mt-20 mx-auto max-w-[1240px] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-badge-occupied-bg px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-badge-occupied-text">
               <span className="h-1.5 w-1.5 rounded-full bg-badge-occupied-text" aria-hidden="true" />
@@ -866,6 +894,38 @@ export function PlazaInteractiveSection({
               70 m² optimizados por módulo, acabados en porcelanato y máxima visibilidad peatonal sobre la Avenida el Caliche.
             </p>
           </div>
+
+          <div
+            role="group"
+            aria-label="Filtrar locales por estado"
+            className="flex flex-wrap items-center gap-2 self-start lg:self-auto"
+          >
+            {(
+              [
+                { id: "all", label: `Todos (${totalModules})`, testId: "filter-all" },
+                { id: "open", label: `Disponibles (${freeCount})`, testId: "filter-open" },
+                { id: "occupied", label: `Ocupados (${totalOperating})`, testId: "filter-occupied" },
+              ] as const
+            ).map((option) => {
+              const isSelected = statusFilter === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => handleFilterChange(option.id)}
+                  aria-pressed={isSelected}
+                  data-testid={option.testId}
+                  className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-4 py-2 text-xs font-bold transition duration-150 active:scale-[0.98] touch-manipulation sm:text-sm ${
+                    isSelected
+                      ? "bg-primary text-white shadow-xs"
+                      : "bg-surface-pure text-on-surface-variant ring-1 ring-outline-variant/60 hover:bg-surface-container-low hover:text-primary"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div
@@ -878,7 +938,7 @@ export function PlazaInteractiveSection({
             className={`mb-4 flex items-center justify-between gap-3 ${hideDesktopControls ? "lg:hidden" : ""
               }`}
           >
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-piedra">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
               <span>Desliza para explorar los módulos</span>
               <span aria-hidden="true">→</span>
             </p>
@@ -890,7 +950,7 @@ export function PlazaInteractiveSection({
                 disabled={totalSlides < 3 && activeSlide === 0}
                 aria-label="Módulo anterior"
                 data-testid="carousel-prev-btn"
-                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border border-crema bg-white px-3 text-sm font-bold text-tinta shadow-2xs transition hover:border-azul/35 hover:text-azul active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 touch-manipulation"
+                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border border-outline-variant/60 bg-surface-pure px-3 text-sm font-bold text-on-surface shadow-2xs transition hover:border-primary/40 hover:text-primary active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 touch-manipulation"
               >
                 <span aria-hidden="true">←</span>
                 <span className="hidden sm:inline sm:ml-1.5">Anterior</span>
@@ -901,7 +961,7 @@ export function PlazaInteractiveSection({
                 disabled={totalSlides < 3 && activeSlide >= totalSlides - 1}
                 aria-label="Siguiente módulo"
                 data-testid="carousel-next-btn"
-                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border border-crema bg-white px-3 text-sm font-bold text-tinta shadow-2xs transition hover:border-azul/35 hover:text-azul active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 touch-manipulation"
+                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border border-outline-variant/60 bg-surface-pure px-3 text-sm font-bold text-on-surface shadow-2xs transition hover:border-primary/40 hover:text-primary active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 touch-manipulation"
               >
                 <span className="hidden sm:inline sm:mr-1.5">Siguiente</span>
                 <span aria-hidden="true">→</span>
@@ -918,10 +978,45 @@ export function PlazaInteractiveSection({
             aria-label="Lista de módulos comerciales"
             className="no-scrollbar relative flex gap-5 overflow-x-auto scroll-smooth motion-reduce:scroll-auto snap-x snap-mandatory touch-manipulation py-2 -my-2"
           >
-            {primarySpaces.map((space, idx) => {
+            {visibleSpaces.length === 0 && (
+              <article
+                role="group"
+                aria-roledescription="diapositiva"
+                aria-label={`1 de ${totalSlides}`}
+                className="scroll-mt-24 flex w-[86%] shrink-0 snap-center flex-col justify-between rounded-xl bg-surface-pure p-5 shadow-[0_4px_16px_-2px_rgba(11,25,44,0.06),0_1px_3px_rgba(11,25,44,0.04)] ring-1 ring-on-surface/8 sm:w-[72%] sm:p-6 md:w-[46%] lg:w-[calc((100%-2.5rem)/3)] lg:snap-start"
+              >
+                <div className="space-y-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-badge-waitlist-bg px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-badge-waitlist-text">
+                    Sin locales libres ahora
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-primary">
+                    {statusFilter === "open"
+                      ? "Todos los locales están operando actualmente"
+                      : "No hay módulos en esta categoría"}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-on-surface-variant">
+                    {statusFilter === "open"
+                      ? "Nuestros locales comerciales se encuentran ocupados al 100%. Puedes ver todos los módulos o inscribirte en la lista de espera prioritaria."
+                      : "Prueba cambiando el filtro para explorar los locales comerciales de Plaza Aragón."}
+                  </p>
+                </div>
+                <div className="mt-5 border-t border-outline-variant/40 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => handleFilterChange("all")}
+                    className="btn-ghost min-h-11 w-full rounded-lg text-sm"
+                  >
+                    Ver todos los locales
+                  </button>
+                </div>
+              </article>
+            )}
+            {visibleSpaces.map((space, idx) => {
               const meta = getSpaceDisplayMeta(space, idx);
               const tags = getSpaceCatalogTags(space, idx);
               const isFree = space.status === "available" || space.status === "construction";
+              const isAvailable = space.status === "available";
+              const isConstruction = space.status === "construction";
               const isHighlighted = highlightedSpaceId === space.id;
               const isShareMenuOpen = openShareSpaceId === space.id;
               const shareData = isShareMenuOpen
@@ -937,333 +1032,365 @@ export function PlazaInteractiveSection({
               const businessDescription =
                 space.business_description?.trim() ||
                 "Negocio activo operando en Plaza Aragón, sobre la Avenida el Caliche en Olanchito.";
-              const ctaLabel =
-                space.status === "available"
-                  ? "Solicitar este local"
-                  : space.status === "construction"
-                    ? "Reservar en preventa"
-                    : "Quiero un espacio similar";
+              const ctaLabel = isAvailable
+                ? "Apartar este local"
+                : isConstruction
+                  ? "Reservar en preventa"
+                  : "Quiero un espacio similar";
+              const cardRingClass = isHighlighted
+                ? "ring-2 ring-primary-container shadow-xl"
+                : isAvailable
+                  ? "ring-2 ring-badge-occupied-text shadow-xl"
+                  : isConstruction
+                    ? "ring-2 ring-accent/80 shadow-lg"
+                    : "shadow-[0_4px_16px_-2px_rgba(11,25,44,0.06),0_1px_3px_rgba(11,25,44,0.04)] ring-1 ring-on-surface/8 hover:shadow-md";
+              const ribbonOverlay = isAvailable ? (
+                <div className="pointer-events-none absolute top-0 left-0 z-20 h-28 w-28 overflow-hidden">
+                  <div className="absolute top-6 -left-10 flex w-40 -rotate-45 items-center justify-center bg-badge-occupied-text py-1.5 text-center text-white shadow-md">
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.08em]">
+                      ¡Disponible!
+                    </span>
+                  </div>
+                </div>
+              ) : isConstruction ? (
+                <div className="pointer-events-none absolute top-0 left-0 z-20 h-28 w-28 overflow-hidden">
+                  <div className="absolute top-6 -left-10 flex w-40 -rotate-45 items-center justify-center bg-terracotta-vivid py-1.5 text-center text-white shadow-md">
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.08em]">
+                      ¡Preventa!
+                    </span>
+                  </div>
+                </div>
+              ) : undefined;
 
               const frontFace = (
                 <div
                   inert={canFlip && isFlipped ? true : undefined}
                   aria-hidden={canFlip && isFlipped ? true : undefined}
-                  className={`card flex flex-col justify-between transition duration-200 hover:shadow-md ${canFlip ? "flip-card-face flip-card-face-front" : "h-full"
-                    } ${canFlip && isFlipped ? "pointer-events-none z-1" : "z-2"} ${isHighlighted ? "ring-2 ring-primary-container shadow-lg" : ""
-                    }`}
+                  className={`flex flex-col justify-between rounded-xl bg-surface-pure transition duration-200 ${canFlip ? "flip-card-face flip-card-face-front" : "h-full"
+                    } ${canFlip && isFlipped ? "pointer-events-none z-1" : "z-2"} ${cardRingClass}`}
                 >
-                  <div>
-                    <SpaceGallery
-                      images={space.image_urls}
-                      name={meta.title}
-                      unitNumber={space.sort_order || idx + 1}
-                      unitSubtitle={meta.subtitle}
-                      statusOverlay={<StatusBadge status={space.status} />}
-                      status={space.status}
-                      priority={idx === 0}
-                    />
+                  <SpaceGallery
+                    images={space.image_urls}
+                    name={meta.title}
+                    unitNumber={space.sort_order || idx + 1}
+                    unitSubtitle={meta.subtitle}
+                    topLeftOverlay={ribbonOverlay}
+                    statusOverlay={<StatusBadge status={space.status} variant="stitch" />}
+                    status={space.status}
+                    bleed
+                    priority={idx === 0}
+                  />
 
-                    <div className="mt-4 flex items-baseline justify-between gap-2">
-                      <h3 className="min-w-0 break-words font-display text-lg font-bold text-primary">
-                        {meta.title}
-                      </h3>
-                      <p className="shrink-0 font-display text-lg font-bold tabular-nums text-terracotta-vivid">
-                        {formatMoney(space.price)}{" "}
-                        <span className="font-sans text-xs font-normal text-on-surface-variant">/ mes</span>
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                    <div>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h3 className="min-w-0 break-words font-display text-lg font-bold text-primary">
+                          {meta.title}
+                        </h3>
+                        <p className="shrink-0 font-display text-lg font-bold tabular-nums text-terracotta-vivid">
+                          {formatMoney(space.price)}{" "}
+                          <span className="font-sans text-xs font-normal text-on-surface-variant">/ mes</span>
+                        </p>
+                      </div>
+
+                      <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
+                        {meta.description}
                       </p>
+
+                      <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label={`Características de ${meta.title}`}>
+                        <li className="rounded-md bg-surface-container px-2.5 py-1 text-xs font-bold text-primary">
+                          {meta.area}
+                        </li>
+                        {tags.map((feat) => (
+                          <li
+                            key={feat}
+                            className="rounded-md bg-surface-slate px-2.5 py-1 text-xs font-medium text-on-surface-variant"
+                          >
+                            {feat}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
 
-                    <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
-                      {meta.description}
-                    </p>
-
-                    <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label={`Características de ${meta.title}`}>
-                      <li className="rounded-md bg-surface-container px-2.5 py-1 text-xs font-bold text-primary">
-                        {meta.area}
-                      </li>
-                      {tags.map((feat) => (
-                        <li
-                          key={feat}
-                          className="rounded-md bg-surface-slate px-2.5 py-1 text-xs font-medium text-on-surface-variant"
-                        >
-                          {feat}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-5 space-y-2.5 border-t border-outline-variant/40 pt-4">
-                    {canFlip && (
-                      <button
-                        ref={(el) => {
-                          flipTriggerRefs.current[space.id] = el;
-                        }}
-                        type="button"
-                        onClick={() => handleFlipCard(space.id, true)}
-                        data-testid={`flip-space-btn-${idx + 1}`}
-                        aria-label={`Ver negocio en ${meta.title}`}
-                        className="inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-badge-occupied-text/25 bg-badge-occupied-bg/70 px-3.5 py-2.5 text-sm font-bold text-badge-occupied-text transition duration-200 hover:bg-badge-occupied-bg active:scale-[0.98] touch-manipulation"
-                      >
-                        <span className="inline-flex items-center gap-2">
-                          <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth="2"
-                              d="M3 9l1.5-4.5A2 2 0 0 1 6.4 3h11.2a2 2 0 0 1 1.9 1.5L21 9m-18 0a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2m-5 0h18m-13 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"
-                            />
-                          </svg>
-                          <span>Ver negocio</span>
-                        </span>
-                        <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                      </button>
-                    )}
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openWaitlistModal(meta.fullLabel)}
-                        data-testid={`waitlist-card-cta-${idx + 1}`}
-                        className="btn-primary min-h-11 min-w-0 flex-1 rounded-lg px-3 py-2 text-[13px] sm:px-4 sm:py-2.5 sm:text-sm"
-                      >
-                        <span>{ctaLabel}</span>
-                        <span aria-hidden="true">→</span>
-                      </button>
-
-                      <span
-                        ref={(el) => {
-                          shareContainerRefs.current[space.id] = el;
-                        }}
-                        className="relative inline-flex shrink-0"
-                      >
+                    <div className="mt-5 space-y-2.5 border-t border-outline-variant/40 pt-4">
+                      {canFlip && (
                         <button
                           ref={(el) => {
-                            shareBtnRefs.current[space.id] = el;
+                            flipTriggerRefs.current[space.id] = el;
                           }}
                           type="button"
-                          onClick={() => {
-                            setDismissedTooltipId(null);
-                            setOpenShareSpaceId((prev) => (prev === space.id ? null : space.id));
-                          }}
-                          onPointerLeave={() => {
-                            if (dismissedTooltipId === space.id) setDismissedTooltipId(null);
-                          }}
-                          onBlur={() => {
-                            if (dismissedTooltipId === space.id) setDismissedTooltipId(null);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === "Escape" && !isShareMenuOpen) {
-                              setDismissedTooltipId(space.id);
-                            }
-                          }}
-                          data-testid={`share-space-btn-${idx + 1}`}
-                          data-copied={copiedState[space.id] === "copied" ? "" : undefined}
-                          data-failed={copiedState[space.id] === "failed" ? "" : undefined}
-                          aria-label={`Compartir ${meta.title}`}
-                          aria-haspopup="dialog"
-                          aria-expanded={isShareMenuOpen}
-                          className={`peer inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg transition duration-150 active:scale-[0.97] touch-manipulation ${isFree
-                            ? "bg-surface-container text-primary hover:bg-surface-container-high"
-                            : "bg-surface-slate text-primary hover:bg-surface-container-highest"
-                            }`}
+                          onClick={() => handleFlipCard(space.id, true)}
+                          data-testid={`flip-space-btn-${idx + 1}`}
+                          aria-label={`Ver negocio en ${meta.title}`}
+                          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-badge-occupied-text/25 bg-badge-occupied-bg/70 px-3.5 py-2.5 text-sm font-bold text-badge-occupied-text transition duration-200 hover:bg-badge-occupied-bg active:scale-[0.98] touch-manipulation"
                         >
-                          {copiedState[space.id] === "copied" ? (
-                            <svg
-                              className="h-4.5 w-4.5 shrink-0 text-selva"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              aria-hidden="true"
-                            >
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" d="M5 13l4 4L19 7" />
-                            </svg>
-                          ) : (
-                            <svg
-                              className="h-4.5 w-4.5 shrink-0"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              aria-hidden="true"
-                            >
+                          <span className="inline-flex items-center gap-2">
+                            <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                               <path
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 strokeWidth="2"
-                                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+                                d="M3 9l1.5-4.5A2 2 0 0 1 6.4 3h11.2a2 2 0 0 1 1.9 1.5L21 9m-18 0a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2m-5 0h18m-13 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"
                               />
                             </svg>
-                          )}
+                            <span>Ver negocio</span>
+                          </span>
+                          <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      )}
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openWaitlistModal(meta.fullLabel)}
+                          data-testid={`waitlist-card-cta-${idx + 1}`}
+                          className={`inline-flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-[13px] font-bold shadow-sm transition duration-150 active:scale-[0.98] sm:px-4 sm:py-2.5 sm:text-sm ${
+                            isAvailable
+                              ? "bg-badge-occupied-text text-white hover:bg-whatsapp-dark"
+                              : isConstruction
+                                ? "bg-terracotta-vivid text-white hover:bg-secondary"
+                                : "bg-primary text-white hover:bg-primary-hover"
+                          }`}
+                        >
+                          <span>{ctaLabel}</span>
+                          <span aria-hidden="true">→</span>
                         </button>
 
                         <span
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute -top-9 right-0 z-20 whitespace-nowrap rounded-lg bg-tinta px-2.5 py-1 text-[11px] font-bold text-white shadow-md transition-opacity duration-150 ${isShareMenuOpen ||
-                            copiedState[space.id] ||
-                            dismissedTooltipId === space.id
-                            ? "opacity-0"
-                            : "opacity-0 peer-hover:opacity-100 peer-focus-visible:opacity-100"
-                            }`}
+                          ref={(el) => {
+                            shareContainerRefs.current[space.id] = el;
+                          }}
+                          className="relative inline-flex shrink-0"
                         >
-                          Compartir
-                        </span>
-
-                        <span
-                          role="status"
-                          className={`pointer-events-none absolute -top-10 right-0 z-20 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-bold text-white shadow-md transition-opacity duration-150 ${copiedState[space.id] === "failed" ? "bg-barro" : "bg-tinta"
-                            } ${copiedState[space.id] ? "opacity-100" : "opacity-0"}`}
-                        >
-                          {copiedMessage[space.id] ?? ""}
-                        </span>
-
-                        {shareData && (
-                          <div
-                            data-testid={`share-menu-${idx + 1}`}
-                            role="dialog"
+                          <button
+                            ref={(el) => {
+                              shareBtnRefs.current[space.id] = el;
+                            }}
+                            type="button"
+                            onClick={() => {
+                              setDismissedTooltipId(null);
+                              setOpenShareSpaceId((prev) => (prev === space.id ? null : space.id));
+                            }}
+                            onPointerLeave={() => {
+                              if (dismissedTooltipId === space.id) setDismissedTooltipId(null);
+                            }}
+                            onBlur={() => {
+                              if (dismissedTooltipId === space.id) setDismissedTooltipId(null);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Escape" && !isShareMenuOpen) {
+                                setDismissedTooltipId(space.id);
+                              }
+                            }}
+                            data-testid={`share-space-btn-${idx + 1}`}
+                            data-copied={copiedState[space.id] === "copied" ? "" : undefined}
+                            data-failed={copiedState[space.id] === "failed" ? "" : undefined}
                             aria-label={`Compartir ${meta.title}`}
-                            className="absolute bottom-full right-0 z-30 mb-2 w-64 max-w-[calc(100vw-4rem)] rounded-2xl border border-crema bg-white p-3 text-left shadow-xl ring-1 ring-tinta/5"
+                            aria-haspopup="dialog"
+                            aria-expanded={isShareMenuOpen}
+                            className={`peer inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg transition duration-150 active:scale-[0.97] touch-manipulation ${isFree
+                              ? "bg-surface-container text-primary hover:bg-surface-container-high"
+                              : "bg-surface-slate text-primary hover:bg-surface-container-highest"
+                              }`}
                           >
-                            <div className="mb-2 flex items-center justify-between gap-2 border-b border-crema/80 pb-2">
-                              <span className="text-xs font-bold uppercase tracking-wider text-azul">
-                                Compartir en redes
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setOpenShareSpaceId(null)}
-                                aria-label={`Cerrar menú para compartir ${meta.title}`}
-                                className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg bg-arena text-xs font-bold text-tinta transition hover:bg-crema"
+                            {copiedState[space.id] === "copied" ? (
+                              <svg
+                                className="h-4.5 w-4.5 shrink-0 text-badge-occupied-text"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
                               >
-                                ✕
-                              </button>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-1.5">
-                              <a
-                                href={shareData.whatsappShareUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => setOpenShareSpaceId(null)}
-                                data-testid={`share-whatsapp-${idx + 1}`}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-crema/80 bg-arena/60 px-2.5 py-2 text-xs font-semibold text-tinta transition hover:border-whatsapp/50 hover:bg-whatsapp/10 hover:text-whatsapp-oscuro"
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" d="M5 13l4 4L19 7" />
+                              </svg>
+                            ) : (
+                              <svg
+                                className="h-4.5 w-4.5 shrink-0"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
                               >
-                                <WhatsAppGlyph variant="green" className="h-4 w-4 shrink-0" size={16} />
-                                <span>WhatsApp</span>
-                              </a>
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth="2"
+                                  d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+                                />
+                              </svg>
+                            )}
+                          </button>
 
-                              <button
-                                type="button"
-                                onClick={() => handleInstagramShare(space, idx)}
-                                data-testid={`share-instagram-${idx + 1}`}
-                                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-crema/80 bg-arena/60 px-2.5 py-2 text-xs font-semibold text-tinta transition hover:border-[#E4405F]/40 hover:bg-[#E4405F]/10 hover:text-[#C13584]"
-                              >
-                                <svg className="h-4 w-4 shrink-0 text-[#E4405F]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                  <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5zM16.5 6.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" />
-                                </svg>
-                                <span>Instagram</span>
-                              </button>
+                          <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute -top-9 right-0 z-20 whitespace-nowrap rounded-lg bg-navy-deep px-2.5 py-1 text-[11px] font-bold text-white shadow-md transition-opacity duration-150 ${isShareMenuOpen ||
+                              copiedState[space.id] ||
+                              dismissedTooltipId === space.id
+                              ? "opacity-0"
+                              : "opacity-0 peer-hover:opacity-100 peer-focus-visible:opacity-100"
+                              }`}
+                          >
+                            Compartir
+                          </span>
 
-                              <a
-                                href={shareData.facebookShareUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => setOpenShareSpaceId(null)}
-                                data-testid={`share-facebook-${idx + 1}`}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-crema/80 bg-arena/60 px-2.5 py-2 text-xs font-semibold text-tinta transition hover:border-[#1877F2]/40 hover:bg-[#1877F2]/10 hover:text-[#1877F2]"
-                              >
-                                <svg className="h-4 w-4 shrink-0 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                  <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987H7.898V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
-                                </svg>
-                                <span>Facebook</span>
-                              </a>
+                          <span
+                            role="status"
+                            className={`pointer-events-none absolute -top-10 right-0 z-20 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-bold text-white shadow-md transition-opacity duration-150 ${copiedState[space.id] === "failed" ? "bg-secondary" : "bg-navy-deep"
+                              } ${copiedState[space.id] ? "opacity-100" : "opacity-0"}`}
+                          >
+                            {copiedMessage[space.id] ?? ""}
+                          </span>
 
-                              <a
-                                href={shareData.xShareUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => setOpenShareSpaceId(null)}
-                                data-testid={`share-x-${idx + 1}`}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-crema/80 bg-arena/60 px-2.5 py-2 text-xs font-semibold text-tinta transition hover:border-tinta/40 hover:bg-tinta/10"
-                              >
-                                <svg className="h-3.5 w-3.5 shrink-0 text-tinta" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                                </svg>
-                                <span>X (Twitter)</span>
-                              </a>
-
-                              <a
-                                href={shareData.linkedinShareUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => setOpenShareSpaceId(null)}
-                                data-testid={`share-linkedin-${idx + 1}`}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-crema/80 bg-arena/60 px-2.5 py-2 text-xs font-semibold text-tinta transition hover:border-[#0A66C2]/40 hover:bg-[#0A66C2]/10 hover:text-[#0A66C2]"
-                              >
-                                <svg className="h-4 w-4 shrink-0 text-[#0A66C2]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                                </svg>
-                                <span>LinkedIn</span>
-                              </a>
-
-                              <a
-                                href={shareData.telegramShareUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => setOpenShareSpaceId(null)}
-                                data-testid={`share-telegram-${idx + 1}`}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-crema/80 bg-arena/60 px-2.5 py-2 text-xs font-semibold text-tinta transition hover:border-[#229ED9]/40 hover:bg-[#229ED9]/10 hover:text-[#229ED9]"
-                              >
-                                <svg className="h-4 w-4 shrink-0 text-[#229ED9]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.03-1.99 1.27-5.62 3.72-.53.36-1.01.54-1.44.53-.47-.01-1.38-.27-2.05-.49-.82-.27-1.47-.42-1.42-.88.03-.24.37-.48 1.02-.74 3.99-1.74 6.65-2.89 7.99-3.44 3.81-1.58 4.6-1.85 5.12-1.86.11 0 .37.03.54.17.14.12.18.28.2.45-.01.07-.01.24-.02.33z" />
-                                </svg>
-                                <span>Telegram</span>
-                              </a>
-
-                              <a
-                                href={shareData.emailShareUrl}
-                                onClick={() => setOpenShareSpaceId(null)}
-                                data-testid={`share-email-${idx + 1}`}
-                                className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-crema/80 bg-arena/60 px-2.5 py-2 text-xs font-semibold text-tinta transition hover:border-azul/40 hover:bg-azul/10 hover:text-azul"
-                              >
-                                <svg className="h-4 w-4 shrink-0 text-azul" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                </svg>
-                                <span>Correo</span>
-                              </a>
-                            </div>
-
-                            <hr className="my-2 border-crema/80" />
-
-                            <div className="flex flex-col gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleCopySpaceLink(space, idx)}
-                                data-testid={`share-copy-${idx + 1}`}
-                                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-crema bg-arena px-3 py-2 text-xs font-bold text-tinta transition hover:border-azul/35 hover:bg-crema/60 hover:text-azul"
-                              >
-                                <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                </svg>
-                                <span>Copiar enlace</span>
-                              </button>
-
-                              {canNativeShare && (
+                          {shareData && (
+                            <div
+                              data-testid={`share-menu-${idx + 1}`}
+                              role="dialog"
+                              aria-label={`Compartir ${meta.title}`}
+                              className="absolute bottom-full right-0 z-30 mb-2 w-64 max-w-[calc(100vw-4rem)] rounded-2xl border border-outline-variant/60 bg-surface-pure p-3 text-left shadow-xl ring-1 ring-on-surface/5"
+                            >
+                              <div className="mb-2 flex items-center justify-between gap-2 border-b border-outline-variant/40 pb-2">
+                                <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                                  Compartir en redes
+                                </span>
                                 <button
                                   type="button"
-                                  onClick={() => handleNativeShare(space, idx)}
-                                  data-testid={`share-native-${idx + 1}`}
-                                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-turquesa-claro/70 px-3 py-2 text-xs font-bold text-azul transition hover:bg-turquesa-claro"
+                                  onClick={() => setOpenShareSpaceId(null)}
+                                  aria-label={`Cerrar menú para compartir ${meta.title}`}
+                                  className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg bg-surface-slate text-xs font-bold text-on-surface transition hover:bg-surface-container"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-1.5">
+                                <a
+                                  href={shareData.whatsappShareUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setOpenShareSpaceId(null)}
+                                  data-testid={`share-whatsapp-${idx + 1}`}
+                                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-outline-variant/40 bg-surface-slate/70 px-2.5 py-2 text-xs font-semibold text-on-surface transition hover:border-whatsapp-green/50 hover:bg-badge-occupied-bg hover:text-whatsapp-dark"
+                                >
+                                  <WhatsAppGlyph variant="green" className="h-4 w-4 shrink-0" size={16} />
+                                  <span>WhatsApp</span>
+                                </a>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleInstagramShare(space, idx)}
+                                  data-testid={`share-instagram-${idx + 1}`}
+                                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-outline-variant/40 bg-surface-slate/70 px-2.5 py-2 text-xs font-semibold text-on-surface transition hover:border-[#E4405F]/40 hover:bg-[#E4405F]/10 hover:text-[#C13584]"
+                                >
+                                  <svg className="h-4 w-4 shrink-0 text-[#E4405F]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5zM16.5 6.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" />
+                                  </svg>
+                                  <span>Instagram</span>
+                                </button>
+
+                                <a
+                                  href={shareData.facebookShareUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setOpenShareSpaceId(null)}
+                                  data-testid={`share-facebook-${idx + 1}`}
+                                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-outline-variant/40 bg-surface-slate/70 px-2.5 py-2 text-xs font-semibold text-on-surface transition hover:border-[#1877F2]/40 hover:bg-[#1877F2]/10 hover:text-[#1877F2]"
+                                >
+                                  <svg className="h-4 w-4 shrink-0 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987H7.898V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
+                                  </svg>
+                                  <span>Facebook</span>
+                                </a>
+
+                                <a
+                                  href={shareData.xShareUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setOpenShareSpaceId(null)}
+                                  data-testid={`share-x-${idx + 1}`}
+                                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-outline-variant/40 bg-surface-slate/70 px-2.5 py-2 text-xs font-semibold text-on-surface transition hover:border-on-surface/40 hover:bg-on-surface/10"
+                                >
+                                  <svg className="h-3.5 w-3.5 shrink-0 text-on-surface" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                                  </svg>
+                                  <span>X (Twitter)</span>
+                                </a>
+
+                                <a
+                                  href={shareData.linkedinShareUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setOpenShareSpaceId(null)}
+                                  data-testid={`share-linkedin-${idx + 1}`}
+                                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-outline-variant/40 bg-surface-slate/70 px-2.5 py-2 text-xs font-semibold text-on-surface transition hover:border-[#0A66C2]/40 hover:bg-[#0A66C2]/10 hover:text-[#0A66C2]"
+                                >
+                                  <svg className="h-4 w-4 shrink-0 text-[#0A66C2]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                                  </svg>
+                                  <span>LinkedIn</span>
+                                </a>
+
+                                <a
+                                  href={shareData.telegramShareUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setOpenShareSpaceId(null)}
+                                  data-testid={`share-telegram-${idx + 1}`}
+                                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-outline-variant/40 bg-surface-slate/70 px-2.5 py-2 text-xs font-semibold text-on-surface transition hover:border-[#229ED9]/40 hover:bg-[#229ED9]/10 hover:text-[#229ED9]"
+                                >
+                                  <svg className="h-4 w-4 shrink-0 text-[#229ED9]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.03-1.99 1.27-5.62 3.72-.53.36-1.01.54-1.44.53-.47-.01-1.38-.27-2.05-.49-.82-.27-1.47-.42-1.42-.88.03-.24.37-.48 1.02-.74 3.99-1.74 6.65-2.89 7.99-3.44 3.81-1.58 4.6-1.85 5.12-1.86.11 0 .37.03.54.17.14.12.18.28.2.45-.01.07-.01.24-.02.33z" />
+                                  </svg>
+                                  <span>Telegram</span>
+                                </a>
+
+                                <a
+                                  href={shareData.emailShareUrl}
+                                  onClick={() => setOpenShareSpaceId(null)}
+                                  data-testid={`share-email-${idx + 1}`}
+                                  className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-outline-variant/40 bg-surface-slate/70 px-2.5 py-2 text-xs font-semibold text-on-surface transition hover:border-primary/40 hover:bg-surface-container hover:text-primary"
+                                >
+                                  <svg className="h-4 w-4 shrink-0 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                  </svg>
+                                  <span>Correo</span>
+                                </a>
+                              </div>
+
+                              <hr className="my-2 border-outline-variant/40" />
+
+                              <div className="flex flex-col gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopySpaceLink(space, idx)}
+                                  data-testid={`share-copy-${idx + 1}`}
+                                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-outline-variant/60 bg-surface-slate px-3 py-2 text-xs font-bold text-on-surface transition hover:border-primary/35 hover:bg-surface-container hover:text-primary"
                                 >
                                   <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                                   </svg>
-                                  <span>Más opciones…</span>
+                                  <span>Copiar enlace</span>
                                 </button>
-                              )}
+
+                                {canNativeShare && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleNativeShare(space, idx)}
+                                    data-testid={`share-native-${idx + 1}`}
+                                    className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface-container px-3 py-2 text-xs font-bold text-primary transition hover:bg-surface-container-high"
+                                  >
+                                    <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                    </svg>
+                                    <span>Más opciones…</span>
+                                  </button>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        )}
-                      </span>
+                          )}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1274,21 +1401,21 @@ export function PlazaInteractiveSection({
                   inert={!isFlipped ? true : undefined}
                   aria-hidden={!isFlipped ? true : undefined}
                   data-testid={`space-back-face-${idx + 1}`}
-                  className={`card flip-card-face flip-card-face-back flex flex-col justify-between bg-gradient-to-b from-white via-white to-arena/65 transition duration-200 hover:shadow-md ${isFlipped ? "z-2" : "pointer-events-none z-1"
-                    } ${isHighlighted ? "ring-2 ring-turquesa shadow-lg" : ""}`}
+                  className={`flip-card-face flip-card-face-back flex flex-col justify-between rounded-xl bg-gradient-to-b from-surface-pure via-surface-pure to-surface-container-low p-4 shadow-[0_4px_16px_-2px_rgba(11,25,44,0.06),0_1px_3px_rgba(11,25,44,0.04)] ring-1 ring-on-surface/8 transition duration-200 hover:shadow-md sm:p-5 ${isFlipped ? "z-2" : "pointer-events-none z-1"
+                    } ${isHighlighted ? "ring-2 ring-primary-container shadow-lg" : ""}`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="block text-xs font-bold uppercase tracking-wider text-piedra">
+                        <span className="block text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-surface-variant">
                           {meta.title} · {meta.subtitle}
                         </span>
-                        <h3 className="mt-0.5 break-words font-display text-xl font-bold text-tinta">
+                        <h3 className="mt-0.5 break-words font-display text-xl font-bold text-primary">
                           {businessTitle}
                         </h3>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-selva-claro px-3 py-1 text-xs font-bold text-selva ring-1 ring-selva/20">
-                        <span className="h-2 w-2 rounded-full bg-selva" aria-hidden="true" />
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-badge-occupied-bg px-3 py-1 text-xs font-bold text-badge-occupied-text ring-1 ring-badge-occupied-text/20">
+                        <span className="h-2 w-2 rounded-full bg-badge-occupied-text" aria-hidden="true" />
                         Negocio activo
                       </span>
                     </div>
@@ -1302,9 +1429,9 @@ export function PlazaInteractiveSection({
                           status={space.status}
                         />
                       ) : (
-                        <div className="flex aspect-16/9 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-selva/20 bg-selva-claro/25 p-4 text-center">
+                        <div className="flex aspect-16/9 w-full flex-col items-center justify-center gap-2 rounded-xl border border-badge-occupied-text/20 bg-badge-occupied-bg/40 p-4 text-center">
                           <div
-                            className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-selva shadow-2xs ring-1 ring-selva/20"
+                            className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-pure text-badge-occupied-text shadow-2xs ring-1 ring-badge-occupied-text/20"
                             aria-hidden="true"
                           >
                             <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1317,10 +1444,10 @@ export function PlazaInteractiveSection({
                             </svg>
                           </div>
                           <div>
-                            <p className="text-xs font-bold uppercase tracking-wider text-selva">
+                            <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-badge-occupied-text">
                               Vitrina comercial activa
                             </p>
-                            <p className="mt-0.5 text-xs font-medium text-piedra">
+                            <p className="mt-0.5 text-xs font-medium text-on-surface-variant">
                               Operando en {meta.title} · {meta.area}
                             </p>
                           </div>
@@ -1328,12 +1455,12 @@ export function PlazaInteractiveSection({
                       )}
                     </div>
 
-                    <p className="mt-4 break-words text-sm leading-relaxed text-piedra">
+                    <p className="mt-4 break-words text-sm leading-relaxed text-on-surface-variant">
                       {businessDescription}
                     </p>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-arena px-3 py-2 text-xs text-piedra ring-1 ring-crema/80">
-                      <span className="font-bold text-azul">{meta.title}</span>
+                    <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-surface-slate px-3 py-2 text-xs text-on-surface-variant ring-1 ring-outline-variant/40">
+                      <span className="font-bold text-primary">{meta.title}</span>
                       <span aria-hidden="true">•</span>
                       <span>{meta.area}</span>
                       <span aria-hidden="true">•</span>
@@ -1341,7 +1468,7 @@ export function PlazaInteractiveSection({
                     </div>
                   </div>
 
-                  <div className="mt-6 border-t border-crema/70 pt-4">
+                  <div className="mt-6 border-t border-outline-variant/40 pt-4">
                     <button
                       ref={(el) => {
                         flipBackBtnRefs.current[space.id] = el;
@@ -1396,7 +1523,7 @@ export function PlazaInteractiveSection({
               role="group"
               aria-roledescription="diapositiva"
               aria-label={`${totalSlides} de ${totalSlides}`}
-              className="scroll-mt-24 flex w-[86%] shrink-0 snap-center flex-col justify-between rounded-2xl bg-gradient-to-br from-tertiary via-navy-deep to-primary p-5 text-white shadow-lg sm:w-[72%] sm:p-6 md:w-[46%] lg:w-[calc((100%-2.5rem)/3)] lg:snap-start"
+              className="scroll-mt-24 flex w-[86%] shrink-0 snap-center flex-col justify-between rounded-xl bg-gradient-to-br from-tertiary via-navy-deep to-primary p-5 text-white shadow-lg sm:w-[72%] sm:p-6 md:w-[46%] lg:w-[calc((100%-2.5rem)/3)] lg:snap-start"
             >
               <div>
                 <div className="flex items-center gap-2">
@@ -1427,7 +1554,7 @@ export function PlazaInteractiveSection({
                     <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-whatsapp-green/20 text-whatsapp-green" aria-hidden="true">
                       ✓
                     </span>
-                    <span>Prioridad de reserva en módulos de 70 m² desde L. 8,000/mes.</span>
+                    <span>Prioridad de reserva en módulos de 70 m² desde {minRentLabel}/mes.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-whatsapp-green/20 text-whatsapp-green" aria-hidden="true">
@@ -1476,7 +1603,7 @@ export function PlazaInteractiveSection({
                   type="button"
                   onClick={() => openWaitlistModal("Próxima liberación o nueva fase comercial (70 m²)")}
                   data-testid="waitlist-dashed-cta"
-                  className="inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90 transition hover:bg-white/15"
+                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white/90 transition hover:bg-white/15"
                 >
                   <span>Abrir formulario completo</span>
                   <span aria-hidden="true">↗</span>
@@ -1498,8 +1625,8 @@ export function PlazaInteractiveSection({
             {Array.from({ length: totalSlides }).map((_, idx) => {
               const isActive = activeSlide === idx;
               const slideTitle =
-                idx < primarySpaces.length
-                  ? getSpaceDisplayMeta(primarySpaces[idx], idx).title
+                idx < visibleSpaces.length
+                  ? getSpaceDisplayMeta(visibleSpaces[idx], idx).title
                   : "Lista prioritaria";
               return (
                 <button
@@ -1508,7 +1635,7 @@ export function PlazaInteractiveSection({
                   onClick={() => scrollToSlide(idx)}
                   aria-label={`Ir al módulo ${idx + 1}: ${slideTitle}`}
                   aria-current={isActive ? "true" : undefined}
-                  className={`flex min-h-11 min-w-7 cursor-pointer items-center justify-center px-1 touch-manipulation transition ${isActive ? "text-terracotta-vivid" : "text-outline-variant hover:text-on-surface-variant"
+                  className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-1 touch-manipulation transition ${isActive ? "text-terracotta-vivid" : "text-outline-variant hover:text-on-surface-variant"
                     }`}
                 >
                   <span
@@ -1528,17 +1655,17 @@ export function PlazaInteractiveSection({
         aria-labelledby={modalTitleId}
         onClose={closeWaitlistModal}
         onClick={handleDialogBackdropClick}
-        className="m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-3xl bg-white p-0 text-tinta shadow-2xl ring-1 ring-crema backdrop:bg-tinta/65 backdrop:backdrop-blur-xs"
+        className="m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-2xl bg-surface-pure p-0 text-on-surface shadow-2xl ring-1 ring-outline-variant/60 backdrop:bg-navy-deep/65 backdrop:backdrop-blur-xs"
       >
         {waitlistOpen && (
           <div className="p-5 sm:p-7">
-            <div className="flex items-start justify-between gap-4 border-b border-crema pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-outline-variant/40 pb-4">
               <div>
                 <span className="eyebrow">Lista de espera prioritaria</span>
-                <h2 id={modalTitleId} className="mt-1 font-display text-xl font-bold text-azul sm:text-2xl">
+                <h2 id={modalTitleId} className="mt-1 font-display text-xl font-bold text-primary sm:text-2xl">
                   Asegura prioridad para tu negocio
                 </h2>
-                <p className="mt-1 text-xs text-piedra sm:text-sm">
+                <p className="mt-1 text-xs text-on-surface-variant sm:text-sm">
                   Te notificaremos de inmediato cuando se libere un módulo o inicie la preventa de ampliación.
                 </p>
               </div>
@@ -1546,7 +1673,7 @@ export function PlazaInteractiveSection({
                 type="button"
                 onClick={closeWaitlistModal}
                 aria-label="Cerrar ventana de lista de espera"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-arena text-tinta transition hover:bg-crema cursor-pointer"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-slate text-on-surface transition hover:bg-surface-container cursor-pointer"
               >
                 ✕
               </button>
@@ -1555,15 +1682,15 @@ export function PlazaInteractiveSection({
             {submittedUrl ? (
               <div className="py-6 text-center">
                 <div
-                  className="mx-auto inline-flex items-center justify-center rounded-2xl bg-whatsapp-oscuro px-5 py-3.5 shadow-xs ring-1 ring-whatsapp/30"
+                  className="mx-auto inline-flex items-center justify-center rounded-2xl bg-navy-deep px-5 py-3.5 shadow-xs ring-1 ring-whatsapp-green/30"
                   aria-hidden="true"
                 >
                   <WhatsAppStackedLogo variant="green" className="h-11 w-auto" height={44} />
                 </div>
-                <h3 className="mt-4 font-display text-xl font-bold text-tinta">
+                <h3 className="mt-4 font-display text-xl font-bold text-on-surface">
                   ¡Solicitud lista para confirmar!
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-piedra">
+                <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
                   Hemos preparado tu registro prioritario para <strong>{preselectedUnit}</strong>. Si no se abrió WhatsApp automáticamente, pulsa el botón inferior para enviarlo directamente a la administración.
                 </p>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -1734,13 +1861,13 @@ export function PlazaInteractiveSection({
                     id={errorId}
                     role="alert"
                     aria-live="polite"
-                    className="rounded-xl bg-barro-claro px-4 py-2.5 text-xs font-bold text-barro ring-1 ring-barro/25"
+                    className="rounded-xl bg-error-container px-4 py-2.5 text-xs font-bold text-on-error-container ring-1 ring-error/25"
                   >
                     {fieldError}
                   </p>
                 )}
 
-                <div className="flex flex-col-reverse gap-2.5 border-t border-crema pt-4 sm:flex-row sm:justify-end">
+                <div className="flex flex-col-reverse gap-2.5 border-t border-outline-variant/40 pt-4 sm:flex-row sm:justify-end">
                   <button
                     type="button"
                     onClick={closeWaitlistModal}

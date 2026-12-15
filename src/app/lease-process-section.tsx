@@ -137,7 +137,7 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                     onClick={() => selectStep(idx)}
                     aria-current={isCurrent ? "step" : undefined}
                     aria-label={`${item.step}: ${item.title}`}
-                    className={`inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-lg px-2.5 py-1.5 font-mono text-xs font-extrabold transition duration-200 motion-reduce:transition-none ${
+                    className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg px-2.5 py-1.5 font-mono text-xs font-extrabold transition duration-200 motion-reduce:transition-none ${
                       isCurrent
                         ? "bg-primary text-white shadow-xs ring-2 ring-primary-container/30"
                         : isReached
@@ -162,7 +162,7 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                   onClick={() => selectStep(Math.max(0, activeStep - 1))}
                   disabled={activeStep === 0}
                   aria-label="Paso anterior"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-surface-slate text-on-surface transition hover:bg-surface-container hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-surface-slate text-on-surface transition hover:bg-surface-container hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M15 19l-7-7 7-7" />
@@ -173,7 +173,7 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                   onClick={() => selectStep(Math.min(totalSteps - 1, activeStep + 1))}
                   disabled={activeStep === totalSteps - 1}
                   aria-label="Siguiente paso"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-surface-slate text-on-surface transition hover:bg-surface-container hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-surface-slate text-on-surface transition hover:bg-surface-container hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 5l7 7-7 7" />
@@ -331,7 +331,7 @@ export function LeaseProcessSection({ steps, whatsappWaitlistUrl }: LeaseProcess
                       href={whatsappWaitlistUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-xl bg-badge-occupied-bg px-3.5 py-2 text-xs font-bold text-whatsapp-dark transition duration-150 hover:bg-whatsapp-green hover:text-navy-deep active:scale-[0.99] motion-reduce:transition-none"
+                      className="inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-badge-occupied-bg px-3.5 py-2 text-xs font-bold text-whatsapp-dark transition duration-150 hover:bg-whatsapp-green hover:text-navy-deep active:scale-[0.99] motion-reduce:transition-none"
                     >
                       <span className="inline-flex items-center gap-2">
                         <WhatsAppGlyph variant="green" className="h-4 w-4 shrink-0" size={16} />

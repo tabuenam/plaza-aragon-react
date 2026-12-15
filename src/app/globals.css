@@ -2,10 +2,28 @@
 
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-domine), ui-serif, Georgia, serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
 @theme {
+  /* Olanchito Palette (for /admin, /portal, /ingresar) */
+  --color-azul: #0b3d66;
+  --color-azul-oscuro: #06233b;
+  --color-turquesa: #1693ad;
+  --color-turquesa-claro: #daf0f5;
+  --color-barro: #b84a24;
+  --color-barro-claro: #f9e3d8;
+  --color-maiz: #df9b1a;
+  --color-maiz-claro: #fdf0cf;
+  --color-selva: #1f5e43;
+  --color-selva-claro: #d7eee2;
+  --color-arena: #f8f4ec;
+  --color-crema: #e5dac7;
+  --color-tinta: #16202a;
+  --color-piedra: #52606d;
+  --color-whatsapp: #25d366;
+  --color-whatsapp-oscuro: #111b21;
+
   /* Stitch Design System — Surfaces */
   --color-surface: #f8f9ff;
   --color-surface-pure: #ffffff;
@@ -21,11 +39,13 @@
   --color-navy-deep: #0b192c;
   --color-primary: #003359;
   --color-primary-container: #0d4a7a;
+  --color-primary-hover: #0f558c;
   --color-primary-fixed: #d1e4ff;
   --color-primary-fixed-dim: #9dcaff;
   --color-tertiary: #0f3256;
   --color-tertiary-container: #2a496e;
   --color-secondary: #a13f1c;
+  --color-accent: #f59e0b;
   --color-terracotta: #b54e2a;
   --color-terracotta-vivid: #d35400;
   --color-secondary-fixed: #ffdbd0;
@@ -44,24 +64,9 @@
   --color-badge-occupied-text: #137333;
   --color-badge-waitlist-bg: #fef7e0;
   --color-badge-waitlist-text: #b06000;
-
-  /* Harmonized Legacy Tokens (for /admin, /portal, /ingresar) */
-  --color-azul: #003359;
-  --color-azul-oscuro: #0b192c;
-  --color-turquesa: #0d4a7a;
-  --color-turquesa-claro: #e6eeff;
-  --color-barro: #b54e2a;
-  --color-barro-claro: #ffdbd0;
-  --color-maiz: #d35400;
-  --color-maiz-claro: #fef7e0;
-  --color-selva: #137333;
-  --color-selva-claro: #e6f4ea;
-  --color-arena: #f8f9ff;
-  --color-crema: #dbe3ee;
-  --color-tinta: #121c2a;
-  --color-piedra: #42474f;
-  --color-whatsapp: #25d366;
-  --color-whatsapp-oscuro: #0b192c;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
 }
 
 @utility lenca-band {
@@ -180,11 +185,11 @@
 
 @layer components {
   .field {
-    @apply block w-full min-h-12 rounded-lg border-[1.5px] border-[#cbd5e1] bg-surface-pure px-4 py-3 text-base text-on-surface shadow-2xs transition placeholder:text-on-surface-variant/60 hover:border-outline/60 focus:border-primary-container focus:outline-none focus:ring-3 focus:ring-primary-container/15;
+    @apply block w-full min-h-12 rounded-xl border border-crema bg-white px-4 py-3 text-base text-tinta shadow-2xs transition placeholder:text-piedra/60 hover:border-piedra/40 focus:border-turquesa focus:outline-none focus:ring-3 focus:ring-turquesa/25;
   }
 
   .label {
-    @apply mb-1.5 block text-sm font-semibold text-on-surface;
+    @apply mb-1.5 block text-sm font-semibold text-tinta;
   }
 
   .btn {
@@ -192,27 +197,71 @@
   }
 
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 bg-primary text-white shadow-sm hover:bg-primary-container cursor-pointer;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 bg-azul text-white shadow-sm hover:bg-azul-oscuro cursor-pointer;
   }
 
   .btn-accent {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 bg-terracotta-vivid text-white shadow-sm hover:bg-secondary cursor-pointer;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 bg-barro text-white shadow-sm hover:bg-[#9e3d1c] cursor-pointer;
   }
 
   .btn-whatsapp {
-    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl px-5 py-3 text-base font-extrabold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 bg-whatsapp-green text-navy-deep shadow-sm hover:bg-[#1fe05f] cursor-pointer;
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl px-5 py-3 text-base font-extrabold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 bg-whatsapp text-whatsapp-oscuro shadow-sm hover:bg-[#1fe05f] cursor-pointer;
   }
 
   .btn-ghost {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 border border-outline-variant/70 bg-surface-pure text-on-surface hover:border-primary/40 hover:bg-surface-slate cursor-pointer;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 border border-crema bg-white text-tinta hover:border-piedra/40 hover:bg-arena cursor-pointer;
   }
 
   .card {
-    @apply rounded-2xl bg-surface-pure p-5 shadow-[0_4px_16px_-2px_rgba(11,25,44,0.06),0_1px_3px_rgba(11,25,44,0.04)] ring-1 ring-on-surface/8 sm:p-6;
+    @apply rounded-3xl bg-white p-5 shadow-xs ring-1 ring-crema/90 sm:p-6;
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-terracotta-vivid;
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-barro;
+  }
+
+  /* Scoped Stitch Design System Overrides for / only */
+  .stitch-landing {
+    --font-display: var(--font-domine), ui-serif, Georgia, serif;
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+  }
+
+  .stitch-landing :focus-visible {
+    outline: 3px solid var(--color-primary-container);
+    outline-offset: 2px;
+  }
+
+  .stitch-landing .field {
+    @apply rounded-lg border-[1.5px] border-[#cbd5e1] bg-surface-pure text-on-surface placeholder:text-on-surface-variant/60 hover:border-outline/60 focus:border-primary-container focus:ring-primary-container/15;
+  }
+
+  .stitch-landing .label {
+    @apply text-on-surface;
+  }
+
+  .stitch-landing .btn-primary {
+    @apply bg-primary text-white hover:bg-primary-hover;
+  }
+
+  .stitch-landing .btn-accent {
+    @apply bg-terracotta-vivid text-white hover:bg-secondary;
+  }
+
+  .stitch-landing .btn-whatsapp {
+    @apply bg-whatsapp-green text-navy-deep hover:bg-[#1fe05f];
+  }
+
+  .stitch-landing .btn-ghost {
+    @apply border-outline-variant/70 bg-surface-pure text-on-surface hover:border-primary/40 hover:bg-surface-slate;
+  }
+
+  .stitch-landing .card {
+    @apply rounded-2xl bg-surface-pure p-5 shadow-[0_4px_16px_-2px_rgba(11,25,44,0.06),0_1px_3px_rgba(11,25,44,0.04)] ring-1 ring-on-surface/8 sm:p-6;
+  }
+
+  .stitch-landing .eyebrow {
+    @apply text-[11px] font-extrabold tracking-[0.08em] text-terracotta-vivid;
   }
 
   .flip-card-inner {

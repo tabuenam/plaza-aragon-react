@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Domine, Plus_Jakarta_Sans } from "next/font/google";
+import { Domine, Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 const domine = Domine({
   variable: "--font-domine",
@@ -81,13 +87,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b192c",
+  themeColor: "#0d4a7a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${domine.variable} ${jakarta.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-surface font-sans text-on-surface">{children}</body>
+    <html lang="es" className={`${fraunces.variable} ${domine.variable} ${jakarta.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-arena font-sans text-tinta">{children}</body>
     </html>
   );
 }

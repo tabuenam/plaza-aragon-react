@@ -9,8 +9,11 @@ import {
   FAQS,
   getAppPhoneDigits,
   getAppPhoneDisplay,
+  getSpaceDisplayMeta,
+  getWhatsAppLink,
 } from "@/lib/catalog";
 import { getPublicSpaces } from "@/lib/data";
+import { formatMoney } from "@/lib/format";
 import type { Space } from "@/lib/types";
 import Link from "next/link";
 
@@ -96,47 +99,53 @@ export default async function HomePage() {
   const stats = computeCatalogStats(spaces);
   const whatsapp = getAppPhoneDigits();
   const phoneDisplay = getAppPhoneDisplay();
-  const whatsappWaitlistUrl = `https://wa.me/${whatsapp}?text=${encodeURIComponent(
+  const whatsappWaitlistUrl = getWhatsAppLink(
     "Hola, quiero información sobre la lista de espera en Plaza Aragón"
-  )}`;
+  );
+  const whatsappAdminUrl = getWhatsAppLink(
+    "Hola, necesito asistencia de administración en Plaza Aragón"
+  );
+  const featuredSpace = spaces[0];
+  const featuredMeta = getSpaceDisplayMeta(featuredSpace, 0);
+  const featuredPrice = formatMoney(featuredSpace.price);
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://plaza-aragon.com").trim().replace(/\/+$/, "");
   const structuredData = buildStructuredData(spaces, stats, baseUrl, phoneDisplay);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface selection:bg-surface-container selection:text-primary">
+    <div className="stitch-landing flex min-h-dvh flex-col bg-surface selection:bg-surface-container selection:text-primary">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
       <header className="sticky top-0 z-30 border-b border-on-surface/5 bg-surface-pure/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(11,25,44,0.05)]">
-        <div className="mx-auto flex min-h-16 max-w-[1240px] items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:px-8">
-          <Link href="/" className="inline-block shrink-0">
-            <Logo subtitle />
+        <div className="mx-auto flex min-h-16 max-w-[1240px] items-center justify-between gap-1.5 px-3 py-2 sm:gap-3 sm:px-6 lg:px-8">
+          <Link href="/" className="inline-flex min-h-11 min-w-0 items-center">
+            <Logo subtitle variant="stitch" />
           </Link>
 
           <nav aria-label="Navegación principal" className="hidden items-center gap-7 lg:flex">
-            <a href="#locales" className="text-sm font-semibold text-on-surface transition hover:text-primary">
+            <a href="#locales" className="inline-flex min-h-11 items-center text-sm font-semibold text-on-surface transition hover:text-primary">
               Locales
             </a>
-            <a href="#beneficios" className="text-sm font-semibold text-on-surface transition hover:text-primary">
+            <a href="#beneficios" className="inline-flex min-h-11 items-center text-sm font-semibold text-on-surface transition hover:text-primary">
               Ventajas
             </a>
-            <a href="#proceso" className="text-sm font-semibold text-on-surface transition hover:text-primary">
+            <a href="#proceso" className="inline-flex min-h-11 items-center text-sm font-semibold text-on-surface transition hover:text-primary">
               Proceso
             </a>
-            <a href="#ubicacion" className="text-sm font-semibold text-on-surface transition hover:text-primary">
+            <a href="#ubicacion" className="inline-flex min-h-11 items-center text-sm font-semibold text-on-surface transition hover:text-primary">
               Ubicación y Ficha
             </a>
-            <a href="#preguntas" className="text-sm font-semibold text-on-surface transition hover:text-primary">
+            <a href="#preguntas" className="inline-flex min-h-11 items-center text-sm font-semibold text-on-surface transition hover:text-primary">
               FAQ
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <Link
               href="/ingresar"
-              className="hidden min-h-10 items-center justify-center rounded-xl border border-outline-variant/60 bg-surface-pure px-3.5 py-2 text-xs font-bold text-primary transition hover:border-primary/40 hover:bg-surface-slate sm:inline-flex sm:text-sm"
+              className="hidden min-h-11 items-center justify-center rounded-xl border border-outline-variant/60 bg-surface-pure px-3.5 py-2 text-xs font-bold text-primary transition hover:border-primary/40 hover:bg-surface-slate sm:inline-flex sm:text-sm"
             >
               Portal de Inquilinos
             </Link>
@@ -146,7 +155,7 @@ export default async function HomePage() {
               target="_blank"
               rel="noopener noreferrer"
               data-testid="header-whatsapp-cta"
-              className="inline-flex min-h-10 items-center justify-center rounded-full bg-whatsapp-green/15 px-3 py-2 text-xs font-extrabold text-whatsapp-dark shadow-2xs transition hover:bg-whatsapp-green hover:text-navy-deep active:scale-95 sm:rounded-xl sm:bg-whatsapp-green sm:px-4 sm:text-navy-deep sm:hover:bg-[#1fe05f] sm:text-sm"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-whatsapp-green/15 px-3 py-2 text-xs font-extrabold text-whatsapp-dark shadow-2xs transition hover:bg-whatsapp-green hover:text-navy-deep active:scale-95 sm:rounded-xl sm:bg-whatsapp-green sm:px-4 sm:text-navy-deep sm:hover:bg-[#1fe05f] sm:text-sm"
             >
               <WhatsAppGlyph variant="green" className="h-5 w-5 sm:hidden" size={20} />
               <WhatsAppInlineLogo variant="black" className="hidden h-4 w-auto sm:block sm:h-4.5" height={18} />
@@ -156,7 +165,7 @@ export default async function HomePage() {
             <Link
               href="/ingresar"
               aria-label="Ingresar al Portal de Inquilinos"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white shadow-sm transition hover:bg-primary-container sm:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white shadow-sm transition hover:bg-primary-container sm:hidden"
             >
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -166,7 +175,7 @@ export default async function HomePage() {
             <details className="relative lg:hidden">
               <summary
                 aria-label="Abrir menú de navegación"
-                className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl border border-outline-variant/60 bg-surface-pure text-on-surface transition hover:bg-surface-slate [&::-webkit-details-marker]:hidden"
+                className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-xl border border-outline-variant/60 bg-surface-pure text-on-surface transition hover:bg-surface-slate [&::-webkit-details-marker]:hidden"
               >
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M4 6h16M4 12h16M4 18h16" />
@@ -178,34 +187,34 @@ export default async function HomePage() {
               >
                 <ul className="space-y-1 text-sm font-semibold text-on-surface">
                   <li>
-                    <a href="#locales" className="block rounded-xl px-3 py-2.5 hover:bg-surface-slate hover:text-primary">
+                    <a href="#locales" className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-surface-slate hover:text-primary">
                       Locales
                     </a>
                   </li>
                   <li>
-                    <a href="#beneficios" className="block rounded-xl px-3 py-2.5 hover:bg-surface-slate hover:text-primary">
+                    <a href="#beneficios" className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-surface-slate hover:text-primary">
                       Ventajas
                     </a>
                   </li>
                   <li>
-                    <a href="#proceso" className="block rounded-xl px-3 py-2.5 hover:bg-surface-slate hover:text-primary">
+                    <a href="#proceso" className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-surface-slate hover:text-primary">
                       Proceso
                     </a>
                   </li>
                   <li>
-                    <a href="#ubicacion" className="block rounded-xl px-3 py-2.5 hover:bg-surface-slate hover:text-primary">
+                    <a href="#ubicacion" className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-surface-slate hover:text-primary">
                       Ubicación y Ficha
                     </a>
                   </li>
                   <li>
-                    <a href="#preguntas" className="block rounded-xl px-3 py-2.5 hover:bg-surface-slate hover:text-primary">
+                    <a href="#preguntas" className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-surface-slate hover:text-primary">
                       FAQ
                     </a>
                   </li>
                   <li className="border-t border-outline-variant/40 pt-1.5">
                     <Link
                       href="/ingresar"
-                      className="block rounded-xl bg-surface-container-low px-3 py-2.5 font-bold text-primary hover:bg-surface-container"
+                      className="flex min-h-11 items-center rounded-xl bg-surface-container-low px-3 py-2.5 font-bold text-primary hover:bg-surface-container"
                     >
                       Portal de Inquilinos →
                     </Link>
@@ -304,7 +313,7 @@ export default async function HomePage() {
                     Acabados de Primera
                   </h3>
                   <p className="text-sm leading-relaxed text-on-surface-variant">
-                    Pisos de porcelanato rectificado de alto tráfico, vitrina panorámica de vidrio templado y aire acondicionado instalado.
+                    Pisos de porcelanato rectificado de alto tráfico, vitrina panorámica de vidrio templado y preinstalación de aire acondicionado.
                   </p>
                 </div>
               </div>
@@ -323,7 +332,7 @@ export default async function HomePage() {
                     Arrendamiento Flexible
                   </h3>
                   <p className="text-sm leading-relaxed text-on-surface-variant">
-                    Contratos transparentes desde 6 meses renovables, con condiciones claras y renta estipulada en Lempiras.
+                    Contratos transparentes desde 6 meses renovables, con condiciones claras y cuota mensual estipulada en Lempiras.
                   </p>
                 </div>
               </div>
@@ -553,17 +562,17 @@ export default async function HomePage() {
                     <div className="rounded-lg bg-surface-slate p-3.5">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-surface-variant">
-                          Local Pacura · 70 m²
+                          {featuredMeta.title} · {featuredMeta.area}
                         </span>
                         <span className="text-xs font-bold text-badge-occupied-text">
                           Al día
                         </span>
                       </div>
                       <p className="mt-1 font-display text-lg font-bold tabular-nums text-primary">
-                        L. 8,000.00 HNL
+                        {featuredPrice} HNL
                       </p>
                       <div className="mt-1.5 flex items-center justify-between text-xs text-on-surface-variant">
-                        <span>Comprobante Noviembre</span>
+                        <span>Comprobante mensual</span>
                         <span className="inline-flex items-center gap-1 font-bold text-whatsapp-dark">
                           <span aria-hidden="true">✓</span>
                           Subido (3s)
@@ -597,7 +606,7 @@ export default async function HomePage() {
                       Horario: Lunes a Sábado de 08:00 a 18:00
                     </p>
                     <a
-                      href={whatsappWaitlistUrl}
+                      href={whatsappAdminUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-whatsapp mt-3 min-h-11 w-full rounded-lg text-xs sm:text-sm"
@@ -631,9 +640,9 @@ export default async function HomePage() {
               <details
                 key={idx}
                 open={idx === 0}
-                className="group rounded-xl bg-surface-pure px-5 py-4 shadow-[0_4px_16px_-2px_rgba(11,25,44,0.06)] ring-1 ring-on-surface/6 transition open:ring-primary/25"
+                className="group rounded-xl bg-surface-pure px-5 py-2.5 shadow-[0_4px_16px_-2px_rgba(11,25,44,0.06)] ring-1 ring-on-surface/6 transition open:ring-primary/25"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-sans text-sm font-bold text-primary transition hover:text-primary-container sm:text-base [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-sans text-sm font-bold text-primary transition hover:text-primary-container sm:text-base [&::-webkit-details-marker]:hidden">
                   <span>{item.q}</span>
                   <svg
                     aria-hidden="true"
@@ -658,7 +667,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
             <div className="md:col-span-2">
-              <Logo subtitle />
+              <Logo subtitle variant="stitch" />
               <p className="mt-3 max-w-md text-xs leading-relaxed text-on-surface-variant sm:text-sm">
                 Locales comerciales de 70 m² en el centro de Olanchito, Yoro, Honduras. Contiguo a Hotel Olanchito, a 120m del Parque Central.
               </p>
@@ -671,7 +680,7 @@ export default async function HomePage() {
                   href={whatsappWaitlistUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-badge-occupied-bg px-2.5 py-1 font-bold text-whatsapp-dark ring-1 ring-badge-occupied-text/20 transition hover:bg-whatsapp-green hover:text-navy-deep"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-badge-occupied-bg px-3 py-1.5 font-bold text-whatsapp-dark ring-1 ring-badge-occupied-text/20 transition hover:bg-whatsapp-green hover:text-navy-deep"
                 >
                   <span>{phoneDisplay}</span>
                 </a>
@@ -682,29 +691,29 @@ export default async function HomePage() {
               <h3 className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-primary">
                 Navegación Rápida
               </h3>
-              <ul className="mt-3 space-y-2 text-xs font-semibold text-on-surface sm:text-sm">
+              <ul className="mt-2 space-y-0.5 text-xs font-semibold text-on-surface sm:text-sm">
                 <li>
-                  <a href="#locales" className="transition hover:text-terracotta-vivid">
+                  <a href="#locales" className="inline-flex min-h-11 items-center transition hover:text-terracotta-vivid">
                     Locales y Ocupación
                   </a>
                 </li>
                 <li>
-                  <a href="#lista-espera" className="transition hover:text-terracotta-vivid">
+                  <a href="#lista-espera" className="inline-flex min-h-11 items-center transition hover:text-terracotta-vivid">
                     Lista de Espera Prioritaria
                   </a>
                 </li>
                 <li>
-                  <a href="#ubicacion" className="transition hover:text-terracotta-vivid">
+                  <a href="#ubicacion" className="inline-flex min-h-11 items-center transition hover:text-terracotta-vivid">
                     Ubicación y Ficha Técnica
                   </a>
                 </li>
                 <li>
-                  <a href="#preguntas" className="transition hover:text-terracotta-vivid">
+                  <a href="#preguntas" className="inline-flex min-h-11 items-center transition hover:text-terracotta-vivid">
                     Preguntas Frecuentes (FAQ)
                   </a>
                 </li>
                 <li>
-                  <Link href="/ingresar" className="font-bold text-primary transition hover:text-terracotta-vivid">
+                  <Link href="/ingresar" className="inline-flex min-h-11 items-center font-bold text-primary transition hover:text-terracotta-vivid">
                     Portal Digital de Inquilinos →
                   </Link>
                 </li>
@@ -718,9 +727,9 @@ export default async function HomePage() {
               <p className="mt-1.5 text-xs leading-relaxed text-on-surface-variant">
                 Contratos comerciales desde 6 meses renovables en HNL. Los datos suministrados en la lista de espera se manejan bajo estricta confidencialidad.
               </p>
-              <div className="mt-3 space-y-1.5 text-xs text-on-surface-variant">
+              <div className="mt-2 space-y-0.5 text-xs text-on-surface-variant">
                 <details className="group">
-                  <summary className="cursor-pointer font-semibold text-primary hover:underline">
+                  <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-primary hover:underline">
                     Contrato modelo de referencia
                   </summary>
                   <p className="mt-1 rounded-lg bg-surface-slate p-2.5 text-[11px] leading-relaxed text-on-surface">
@@ -729,7 +738,7 @@ export default async function HomePage() {
                 </details>
 
                 <details className="group">
-                  <summary className="cursor-pointer font-semibold text-primary hover:underline">
+                  <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-primary hover:underline">
                     Aviso de privacidad
                   </summary>
                   <p className="mt-1 rounded-lg bg-surface-slate p-2.5 text-[11px] leading-relaxed text-on-surface">
