@@ -635,7 +635,7 @@ export function PlazaInteractiveSection({
         </div>
 
         <span className="hidden lg:inline-flex absolute bottom-6 right-6 xl:right-10 z-10 rounded-lg bg-navy-deep/75 px-3 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-md ring-1 ring-white/15">
-          Avenida el Caliche · Alto flujo garantizado
+          Avenida el Caliche - Olanchito
         </span>
 
         <div className="relative z-10 mx-auto max-w-[1240px] px-4 pt-6 pb-10 sm:px-6 sm:pt-8 sm:pb-12 lg:px-8 lg:py-16 xl:py-20">
@@ -1065,8 +1065,8 @@ export function PlazaInteractiveSection({
                           aria-haspopup="dialog"
                           aria-expanded={isShareMenuOpen}
                           className={`peer inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg transition duration-150 active:scale-[0.97] touch-manipulation ${isFree
-                              ? "bg-surface-container text-primary hover:bg-surface-container-high"
-                              : "bg-surface-slate text-primary hover:bg-surface-container-highest"
+                            ? "bg-surface-container text-primary hover:bg-surface-container-high"
+                            : "bg-surface-slate text-primary hover:bg-surface-container-highest"
                             }`}
                         >
                           {copiedState[space.id] === "copied" ? (
@@ -1100,10 +1100,10 @@ export function PlazaInteractiveSection({
                         <span
                           aria-hidden="true"
                           className={`pointer-events-none absolute -top-9 right-0 z-20 whitespace-nowrap rounded-lg bg-tinta px-2.5 py-1 text-[11px] font-bold text-white shadow-md transition-opacity duration-150 ${isShareMenuOpen ||
-                              copiedState[space.id] ||
-                              dismissedTooltipId === space.id
-                              ? "opacity-0"
-                              : "opacity-0 peer-hover:opacity-100 peer-focus-visible:opacity-100"
+                            copiedState[space.id] ||
+                            dismissedTooltipId === space.id
+                            ? "opacity-0"
+                            : "opacity-0 peer-hover:opacity-100 peer-focus-visible:opacity-100"
                             }`}
                         >
                           Compartir
