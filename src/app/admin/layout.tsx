@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { signOutAction } from "@/app/ingresar/actions";
 import { Logo } from "@/components/logo";
 import { TechneticaCredit } from "@/components/technetica-credit";
-import { AdminBreadcrumbs, AdminNavTabs } from "@/app/admin/admin-nav";
+import { AdminBreadcrumbs, AdminMobileBottomNav, AdminNavTabs } from "@/app/admin/admin-nav";
 import { AdminToastProvider } from "@/app/admin/admin-toast";
 
 export const metadata: Metadata = {
@@ -105,14 +105,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <AdminNavTabs />
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <main className="flex-1 px-4 pt-6 pb-8 sm:px-6 sm:py-8">
           <div className="mx-auto max-w-6xl">
             <AdminBreadcrumbs />
             {children}
           </div>
         </main>
 
-        <footer className="border-t border-crema bg-white py-6">
+        <footer className="border-t border-crema bg-white pt-6 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:py-6">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-piedra sm:flex-row sm:px-6">
             <span>Plaza Aragón · Panel de Propietario y Control de Arrendamientos · Olanchito, Yoro</span>
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
@@ -124,6 +124,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
         </footer>
+
+        <AdminMobileBottomNav />
       </div>
     </AdminToastProvider>
   );

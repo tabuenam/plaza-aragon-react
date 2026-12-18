@@ -71,10 +71,12 @@ export function AdminToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         ref={containerRef}
+        role="region"
+        aria-label="Notificaciones"
         popover="manual"
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed top-auto right-4 bottom-4 left-4 z-50 m-0 flex flex-col items-end gap-2 bg-transparent p-0 sm:left-auto sm:max-w-sm"
+        className="pointer-events-none fixed top-auto right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] left-4 z-50 m-0 flex flex-col items-end gap-2 bg-transparent p-0 sm:bottom-4 sm:left-auto sm:max-w-sm"
       >
         {toasts.map((toast) => {
           const isSuccess = toast.type === "success";
